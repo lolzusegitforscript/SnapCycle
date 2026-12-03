@@ -689,28 +689,28 @@ export function ScanView({
             )}
           </div>
 
-          <motion.h1
-            key={confidentClass ?? (hasAnyPredictions ? 'unsure' : 'idle')}
-            initial={{ scale: 0.9, y: 6 }}
-            animate={{ scale: 1, y: 0 }}
-            transition={JIGGLE_SPRING}
-            aria-live="polite"
-            className="font-display mt-2 text-balance text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl"
-            style={{
-              color: activeMaterial ? activeMaterial.color : '#eef0ff',
-              textShadow: activeMaterial
-                ? `0 0 28px color-mix(in srgb, ${activeMaterial.color} 42%, transparent)`
-                : undefined,
-            }}
-          >
-            {confidentClass
-              ? activeMaterial
-                ? activeMaterial.name
-                : confidentClass
-              : hasAnyPredictions
-                ? 'Not sure'
-                : 'Hold one item'}
-          </motion.h1>
+          {(confidentClass || hasAnyPredictions) && (
+            <motion.h1
+              key={confidentClass ?? 'unsure'}
+              initial={{ scale: 0.9, y: 6 }}
+              animate={{ scale: 1, y: 0 }}
+              transition={JIGGLE_SPRING}
+              aria-live="polite"
+              className="font-display mt-2 text-balance text-6xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl"
+              style={{
+                color: activeMaterial ? activeMaterial.color : '#eef0ff',
+                textShadow: activeMaterial
+                  ? `0 0 28px color-mix(in srgb, ${activeMaterial.color} 42%, transparent)`
+                  : undefined,
+              }}
+            >
+              {confidentClass
+                ? activeMaterial
+                  ? activeMaterial.name
+                  : confidentClass
+                : 'Not sure'}
+            </motion.h1>
+          )}
 
           <p className="mt-2 text-base font-bold text-[#eef0ff]/80">
             {confidentClass && activeMaterial
@@ -741,7 +741,7 @@ export function ScanView({
               </ul>
             ) : (
               <p className="text-sm leading-relaxed text-[#eef0ff]/65">
-                Eco Bot waits for at least 70% confidence before suggesting a bin.
+                SnapCycle waits for at least 70% confidence before suggesting a bin.
               </p>
             )}
           </div>

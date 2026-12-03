@@ -4,10 +4,10 @@ import { JIGGLE_SPRING, LiquidGlassCard } from './MotionPrimitives';
 
 export function AboutView() {
   return (
-    <section aria-label="About Eco Bot" className="space-y-8">
+    <section aria-label="About SnapCycle" className="space-y-8">
       <header className="space-y-2">
         <h1 className="font-display text-balance text-5xl font-extrabold tracking-tight text-white">
-          About Eco Bot
+          About SnapCycle
         </h1>
         <p className="max-w-2xl text-base text-[#eef0ff]/75">
           How the camera classifier works, what it looks for, and how to get the
@@ -18,14 +18,14 @@ export function AboutView() {
       <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
         <LiquidGlassCard className="space-y-4 rounded-3xl p-6 text-base leading-relaxed text-[#eef0ff]/85 lg:col-span-7">
           <p>
-            Eco Bot compares what your camera sees—or a photo you upload, drop,
+            SnapCycle compares what your camera sees—or a photo you upload, drop,
             or paste—against training photos of paper, plastic, leaves, and
             metal, then displays how confident it is for each category.
           </p>
           <p>
             Visual sorting has limits. Glossy coatings, clear plastic bottles,
             heavy shadows, and crushed cans can look ambiguous to a camera.
-            Whenever confidence stays below 70%, Eco Bot reports{' '}
+            Whenever confidence stays below 70%, SnapCycle reports{' '}
             <strong className="text-white">Not sure</strong> instead of
             guessing.
           </p>

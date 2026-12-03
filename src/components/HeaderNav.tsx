@@ -58,7 +58,7 @@ export function HeaderNav({
               ))}
             </span>
             <span className="font-display text-2xl font-extrabold tracking-tight text-white">
-              Eco Bot
+              SnapCycle
             </span>
           </JiggleButton>
 

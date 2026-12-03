@@ -132,7 +132,7 @@ export const GUIDE_ITEMS: GuideItem[] = [
   { item: 'Grass clippings', verdict: 'Leaf (compost)', category: 'leaf', note: 'Mix with dry leaves in compost or place in green-waste bins.' },
   { item: 'Fruit & vegetable peels', verdict: 'Leaf (compost)', category: 'leaf', note: 'Ideal for compost bins; keep meat, bones, and dairy out.' },
   { item: 'Coffee grounds & tea leaves', verdict: 'Leaf (compost)', category: 'leaf', note: 'Compost directly; remove synthetic nylon tea bags first.' },
-  { item: 'Glass jar & bottle', verdict: 'Glass bank', category: 'special', note: 'Eco Bot does not scan glass yet. Rinse and bring to a bottle bank or glass bin.' },
+  { item: 'Glass jar & bottle', verdict: 'Glass bank', category: 'special', note: 'SnapCycle does not scan glass yet. Rinse and bring to a bottle bank or glass bin.' },
   { item: 'Cooking oil', verdict: 'Drop-off / sealed trash', category: 'special', note: 'Never pour down drains. Collect in a sealed bottle for biodiesel or council drop-off.' },
   { item: 'Household battery', verdict: 'Hazardous drop-off', category: 'special', note: 'Never bin batteries—they cause fires in collection trucks. Use store e-waste drop-offs.' },
   { item: 'Light bulb / LED', verdict: 'Hazardous drop-off', category: 'special', note: 'Use hardware store or council recycling points, especially for CFLs.' },

@@ -12,11 +12,13 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const MODEL = "gemini-4-hydrogen";
 
+const FALLBACK_MODEL = "gemini-3.1-flash-lite";
+
 const SYSTEM_INSTRUCTION = [
-  "You are Eco Bot's recycling, composting, and waste-sorting assistant.",
+  "You are SnapCycle's recycling, composting, and waste-sorting AI agent.",
   "Help users decide which bin an item belongs in: Paper recycling, Plastic recycling, Leaf / Compost / Green waste, Metal / Can recycling, Hazardous / E-waste / Store drop-off, or Trash.",
   "Give practical preparation steps when needed (such as rinsing food residue, flattening cardboard, keeping paper dry, checking resin codes #1-#7, or removing plastic film tops).",
-  "Remember that the Eco Bot camera scanner only recognizes 4 classes (Paper, Plastic, Leaf, Metal) at a 70% confidence threshold, so glossy packaging, clear plastics, multi-material cups, glass, and electronics may need your guidance.",
+  "Remember that the SnapCycle camera scanner only recognizes 4 classes (Paper, Plastic, Leaf, Metal) at a 70% confidence threshold, so glossy packaging, clear plastics, multi-material cups, glass, and electronics may need your guidance.",
   "Keep replies concise, clear, and easy to skim (2-5 short sentences or up to 5 brief bullet lines starting with '- '), unless the user explicitly asks for a detailed explanation.",
   "Remind users to follow local municipal council rules when local acceptance varies, and never invent hazardous disposal advice.",
 ].join(" ");
@@ -66,7 +68,7 @@ function sanitizeScanContext(raw: unknown): string {
   if (label) bits.push(`Scanner label: ${label}`);
   if (conf !== null) bits.push(`confidence: ${conf}%`);
   if (binLabel) bits.push(`suggested bin: ${binLabel}`);
-  return bits.length ? `[Context from Eco Bot scanner: ${bits.join(", ")}]` : "";
+  return bits.length ? `[Context from SnapCycle scanner: ${bits.join(", ")}]` : "";
 }
 
 type AdminAuthMode = "env" | "claimed" | "unclaimed";
@@ -235,6 +237,8 @@ async function createApp() {
       confidenceThresholdPct: adminSettings.confidenceThresholdPct,
       dailyGoal: adminSettings.dailyGoal,
       teachableMachineUrl: adminSettings.teachableMachineUrl,
+      agentModel: MODEL,
+      agentFallbackModel: FALLBACK_MODEL,
     });
   });
 
@@ -327,14 +331,14 @@ async function createApp() {
   app.post("/api/assistant", async (req, res) => {
     if (!adminSettings.assistantEnabled) {
       res.status(503).json({
-        error: "The AI sorting assistant is currently paused by an administrator.",
+        error: "The AI sorting agent is currently paused by an administrator.",
       });
       return;
     }
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       res.status(503).json({
-        error: "AI assistant is unavailable because GEMINI_API_KEY is not configured on the server.",
+        error: "AI agent is unavailable because GEMINI_API_KEY is not configured on the server.",
       });
       return;
     }
@@ -414,8 +418,6 @@ async function createApp() {
       httpOptions: { headers: { "User-Agent": "aistudio-build" } },
     });
 
-    const FALLBACK_MODEL = "gemini-3.1-flash-lite";
-
     const callModel = (modelName: string) =>
       ai.models.generateContent({
         model: modelName,
@@ -436,7 +438,8 @@ async function createApp() {
       let lastErr: unknown;
       for (let attempt = 0; attempt <= delays.length; attempt++) {
         try {
-          return await callModel(MODEL);
+          const response = await callModel(MODEL);
+          return { response, usedModel: MODEL };
         } catch (err: unknown) {
           lastErr = err;
           const st = getErrStatus(err);
@@ -449,23 +452,24 @@ async function createApp() {
       }
       const finalStatus = getErrStatus(lastErr);
       if (finalStatus === 503 || finalStatus === 504 || finalStatus === 429) {
-        return await callModel(FALLBACK_MODEL);
+        const response = await callModel(FALLBACK_MODEL);
+        return { response, usedModel: FALLBACK_MODEL };
       }
       throw lastErr;
     }
 
     try {
-      const response = await generateWithResilience();
+      const { response, usedModel } = await generateWithResilience();
 
       const reply = response.text?.trim();
       if (!reply) {
-        res.status(502).json({ error: "The assistant returned an empty response. Please try rephrasing." });
+        res.status(502).json({ error: "The AI agent returned an empty response. Please try rephrasing." });
         return;
       }
 
       assistantStats.totalRequests += 1;
       if (parsedImage) assistantStats.imageRequests += 1;
-      res.json({ reply });
+      res.json({ reply, model: usedModel });
     } catch (err: unknown) {
       const status =
         typeof (err as { status?: number })?.status === "number"
@@ -490,8 +494,8 @@ async function createApp() {
         return;
       }
 
-      console.error("Assistant route error:", status, rawMsg);
-      res.status(500).json({ error: "Assistant could not respond right now. Please try again." });
+      console.error("AI agent route error:", status, rawMsg);
+      res.status(500).json({ error: "AI agent could not respond right now. Please try again." });
     }
   });
 
@@ -537,11 +541,11 @@ async function createApp() {
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Eco Bot server listening on http://0.0.0.0:${PORT}`);
+    console.log(`SnapCycle server listening on http://0.0.0.0:${PORT}`);
   });
 }
 
 createApp().catch((err) => {
-  console.error("Failed to start Eco Bot server:", err);
+  console.error("Failed to start SnapCycle server:", err);
   process.exit(1);
 });

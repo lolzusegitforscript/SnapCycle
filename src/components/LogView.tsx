@@ -85,7 +85,7 @@ export function LogView({ log, onQuickLog, onUndo, onClear }: LogViewProps) {
         return `${count} ${mat ? mat.name : key}`;
       });
 
-    const text = `My Eco Bot log: ${
+    const text = `My SnapCycle log: ${
       log.length > 0 && summaryParts.length > 0
         ? summaryParts.join(', ')
         : 'nothing logged yet'
@@ -122,7 +122,7 @@ export function LogView({ log, onQuickLog, onUndo, onClear }: LogViewProps) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `ecobot-log-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `snapcycle-log-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
