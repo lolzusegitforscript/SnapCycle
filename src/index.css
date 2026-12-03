@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #04050c;
+  --fg: #eef0ff;
+  --muted: rgba(238, 240, 255, 0.74);
+  --line: rgba(255, 255, 255, 0.16);
+  --acc: #e8ecff;
+  --font-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    position: relative;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(
+        118deg,
+        transparent 24%,
+        rgba(140, 100, 255, 0.16) 44%,
+        rgba(255, 110, 210, 0.12) 54%,
+        transparent 74%
+      ),
+      radial-gradient(68% 44% at 90% -5%, rgba(104, 64, 230, 0.44), transparent 70%),
+      radial-gradient(54% 40% at -10% 35%, rgba(0, 160, 180, 0.28), transparent 70%),
+      radial-gradient(58% 44% at 105% 90%, rgba(200, 50, 150, 0.24), transparent 70%),
+      radial-gradient(68% 30% at 50% 0%, color-mix(in srgb, var(--acc) 20%, transparent), transparent 75%);
+    background-attachment: fixed;
+    color: var(--fg);
+  }
+
+  /* Subtle cosmic starfield behind liquid glass */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    animation: twinkle 7s ease-in-out infinite alternate;
+    background-image:
+      radial-gradient(1px 1px at 8% 14%, #fff 50%, transparent),
+      radial-gradient(1px 1px at 22% 62%, #cfd8ff 50%, transparent),
+      radial-gradient(1.5px 1.5px at 31% 27%, #ffe3b8 50%, transparent),
+      radial-gradient(1px 1px at 47% 80%, #fff 50%, transparent),
+      radial-gradient(1px 1px at 58% 9%, #dfe5ff 50%, transparent),
+      radial-gradient(1.5px 1.5px at 66% 48%, #fff 50%, transparent),
+      radial-gradient(1px 1px at 74% 71%, #cfd8ff 50%, transparent),
+      radial-gradient(1px 1px at 86% 33%, #b9d4ff 50%, transparent),
+      radial-gradient(1.5px 1.5px at 93% 88%, #fff 50%, transparent),
+      radial-gradient(1px 1px at 14% 90%, #ffd6f0 50%, transparent),
+      radial-gradient(1px 1px at 38% 53%, #dfe5ff 50%, transparent),
+      radial-gradient(1px 1px at 81% 6%, #fff 50%, transparent);
+  }
+
+  ::selection {
+    background-color: var(--acc);
+    color: #04050c;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+/* Liquid Glass Surfaces */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    138deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(255, 255, 255, 0.045) 52%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 14px 36px -6px rgba(0, 0, 0, 0.48);
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 65% at 12% 0%, rgba(255, 255, 255, 0.24), transparent 56%),
+    radial-gradient(80% 50% at 92% 100%, color-mix(in srgb, var(--acc) 16%, transparent), transparent 65%);
+}
+
+.liquid-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 26, 52, 0.68) 0%,
+    rgba(10, 12, 26, 0.58) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.42);
+}
+
+.liquid-btn {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  backdrop-filter: blur(12px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 20px rgba(0, 0, 0, 0.32);
+}
+
+.liquid-btn-solid {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(135deg, #ffffff 0%, #d9e1ff 100%);
+  color: #04050c;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 -2px 4px rgba(110, 125, 200, 0.25),
+    0 10px 24px -4px color-mix(in srgb, var(--acc) 35%, rgba(0, 0, 0, 0.45));
+}
+
+.liquid-input {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0.035)
+  );
+  -webkit-backdrop-filter: blur(12px) saturate(155%);
+  backdrop-filter: blur(12px) saturate(155%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid-glass,
+  .liquid-bar,
+  .liquid-btn,
+  .liquid-input {
+    background: rgba(22, 26, 52, 0.9);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.52;
+  }
+  to {
+    opacity: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+  }
+}

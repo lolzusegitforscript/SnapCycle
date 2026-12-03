@@ -1,0 +1,6 @@
+{
+  "name": "Eco Bot",
+  "description": "Camera-powered recycling and compost sorter with a searchable material guide, daily log, and rank progression.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

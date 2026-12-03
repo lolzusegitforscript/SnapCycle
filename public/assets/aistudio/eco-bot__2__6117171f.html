@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04050c">
+<title>Eco Bot</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Condensed:wght@700;800&display=swap");
+:root {
+  --bg: #04050c; --fg: #eef0ff; --muted: rgba(238,240,255,0.72); --line: rgba(255,255,255,0.16);
+  --acc: #e8ecff; --hi: #e8ecff; --r: 22px;
+  --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+::selection { background: var(--acc); color: #000; }
+body {
+  margin: 0; min-height: 100vh; color: var(--fg);
+  font: 1rem/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:
+    linear-gradient(115deg, transparent 28%, rgba(140,100,255,0.14) 46%, rgba(255,110,210,0.11) 54%, transparent 72%),
+    radial-gradient(70% 45% at 90% -5%, rgba(104,64,230,0.42), transparent 70%),
+    radial-gradient(55% 40% at -10% 35%, rgba(0,160,180,0.26), transparent 70%),
+    radial-gradient(60% 45% at 105% 90%, rgba(200,50,150,0.24), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  animation: twinkle 7s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(1px 1px at 8% 14%, #fff 50%, transparent), radial-gradient(1px 1px at 22% 62%, #cfd8ff 50%, transparent),
+    radial-gradient(1.5px 1.5px at 31% 27%, #ffe3b8 50%, transparent), radial-gradient(1px 1px at 47% 80%, #fff 50%, transparent),
+    radial-gradient(1px 1px at 58% 9%, #dfe5ff 50%, transparent), radial-gradient(1.5px 1.5px at 66% 48%, #fff 50%, transparent),
+    radial-gradient(1px 1px at 74% 71%, #cfd8ff 50%, transparent), radial-gradient(1px 1px at 86% 33%, #b9d4ff 50%, transparent),
+    radial-gradient(1.5px 1.5px at 93% 88%, #fff 50%, transparent), radial-gradient(1px 1px at 14% 90%, #ffd6f0 50%, transparent),
+    radial-gradient(1px 1px at 38% 53%, #dfe5ff 50%, transparent), radial-gradient(1px 1px at 81% 6%, #fff 50%, transparent);
+}
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(70% 32% at 50% 0%, color-mix(in srgb, var(--acc) 22%, transparent), transparent 75%);
+}
+@keyframes twinkle { from { opacity: 0.55; } to { opacity: 0.95; } }
+
+/* Liquid glass */
+nav, .btn, .tips, #bars, #counts, .week, .recent, details, input[type="search"], #flip, #torch {
+  position: relative; isolation: isolate;
+  background: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.025));
+  -webkit-backdrop-filter: blur(7px) saturate(150%); backdrop-filter: blur(7px) saturate(150%);
+  border: 1px solid rgba(255,255,255,0.24); border-radius: var(--r);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.07), 0 10px 28px rgba(0,0,0,0.35);
+}
+nav::before, .btn::before, .tips::before, #bars::before, #counts::before, .week::before, .recent::before, details::before, #flip::before, #torch::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(110% 70% at 8% 0%, rgba(255,255,255,0.2), transparent 55%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  nav, .btn, .tips, #bars, #counts, .week, .recent, details, input[type="search"], #flip, #torch { background: rgba(24,28,56,0.88); }
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.wrap { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 18px 48px; }
+.mark { display: flex; align-items: center; gap: 10px; font: 800 1.9rem/1 var(--display); margin: 0; padding-top: 16px; }
+.swatches { display: flex; gap: 3px; }
+.swatches i { display: block; width: 10px; height: 22px; border-radius: 3px; }
+nav { position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 5; display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 999px; }
+nav button { flex: 1; min-height: 44px; font-size: 0.92rem; padding: 0 2px; font-weight: 700; color: var(--muted); border-radius: 999px; }
+nav button[aria-current="page"] { color: var(--fg); background: rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.45); }
+.page[hidden] { display: none; }
+.title { font: 800 2.8rem/1 var(--display); margin: 22px 0 12px; }
+
+.btn { border-radius: 999px; padding: 10px 18px; font-weight: 700; min-height: 46px; }
+.btn.solid { background: linear-gradient(135deg, #fff, #d9e0ff); color: #04050c; border-color: #fff; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn:active:not(:disabled) { background: var(--acc); color: #000; }
+
+.frame { position: relative; aspect-ratio: 1; margin-top: 16px; background: #000; border-radius: 30px; overflow: hidden;
+  box-shadow: 0 0 0 2px var(--acc), 0 0 36px color-mix(in srgb, var(--acc) 38%, transparent); }
+video { width: 100%; height: 100%; object-fit: cover; display: block; }
+video.mirror { transform: scaleX(-1); }
+.overlay { position: absolute; inset: 0; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center;
+  background: rgba(8,10,24,0.55); -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
+.overlay[hidden], #flip[hidden], #torch[hidden], #shot[hidden] { display: none; }
+.overlay p { margin: 0; }
+#flip, #torch { position: absolute; right: 12px; bottom: 12px; padding: 8px 16px; font-weight: 700; border-radius: 999px; }
+#torch { right: auto; left: 12px; }
+#shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+input[type="search"] { width: 100%; font: inherit; color: var(--fg); padding: 10px 16px; min-height: 48px; margin-bottom: 10px; border-radius: 16px; }
+input::placeholder { color: var(--muted); }
+input[type="range"] { width: 100%; margin: 14px 0 0; accent-color: #b9c6ff; }
+
+.word { font: 800 clamp(3.6rem, 23vw, 6.5rem)/0.9 var(--display); margin: 18px 0 6px; overflow-wrap: anywhere; color: var(--acc); text-shadow: 0 0 28px color-mix(in srgb, var(--acc) 45%, transparent); }
+.word:empty { display: none; }
+.sub { margin: 0 0 12px; font-weight: 700; color: var(--muted); }
+#sub { font-size: 1.3rem; line-height: 1.3; margin-top: 16px; }
+.word:not(:empty) + #sub { margin-top: 0; }
+.tips { list-style: none; margin: 0 0 14px; padding: 4px 18px; min-height: 7.2rem; font-size: 1.1rem; }
+.tips:empty { visibility: hidden; }
+.tips li, .recent li { padding: 9px 0; border-top: 1px solid var(--line); }
+.tips li:first-child, .recent li:first-child { border-top: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; }
+#bars { padding: 8px 18px; margin-bottom: 12px; }
+#bars:empty, .recent:empty { display: none; }
+.bar { display: grid; grid-template-columns: 5.2rem 1fr 3rem; gap: 10px; align-items: center; margin: 10px 0; }
+.bar b { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { height: 10px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden; }
+.fill { height: 100%; width: 0; border-radius: 999px; background: var(--acc); box-shadow: 0 0 12px color-mix(in srgb, var(--acc) 60%, transparent); transition: width 0.18s ease-out; }
+
+details { padding: 0 18px; margin: 0 0 10px; }
+summary { font: 800 1.9rem/1 var(--display); padding: 15px 0; display: flex; align-items: center; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: ""; width: 10px; height: 22px; border-radius: 3px; background: var(--c); margin-right: 12px; }
+summary::after { content: "+"; margin-left: auto; color: var(--muted); }
+details[open] summary::after { content: "–"; }
+details h4 { margin: 4px 0 2px; font-size: 1rem; color: var(--muted); }
+details ul { margin: 0 0 14px; padding-left: 1.1rem; }
+
+#counts { margin-bottom: 8px; overflow: hidden; }
+.count { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 18px; }
+.count + .count { border-top: 1px solid var(--line); }
+.count span { font: 800 1.9rem/1 var(--display); }
+.count b { font: 800 2.8rem/1 var(--display); }
+.recent { margin: 0 0 18px; padding: 4px 18px; list-style: none; }
+p.plain { max-width: 60ch; color: var(--muted); }
+.sect { margin: 24px 0 10px; font-size: 1.1rem; display: block; }
+.lede { margin: 6px 0 16px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; height: 150px; padding: 14px 14px 10px; margin: 6px 0 18px; }
+.col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; font-size: 0.85rem; font-weight: 700; }
+.col i { display: block; width: 100%; border-radius: 6px; background: linear-gradient(#cfd8ff, #8a7cff); min-height: 3px; box-shadow: 0 0 12px rgba(138,124,255,0.5); }
+.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.score { margin-top: 16px; padding: 6px 14px; border-radius: 999px; font-weight: 700; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.24); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.4); }
+.score b { font: 800 1.4rem/1 var(--display); margin-right: 4px; }
+.score.bump { animation: bump 0.4s ease-out; }
+@keyframes bump { 40% { transform: scale(1.18); } }
+.soon { display: inline-block; margin: 0 0 16px; padding: 4px 14px; border-radius: 999px; font-weight: 700; border: 1px solid var(--line); background: rgba(255,255,255,0.08); }
+#rank { padding: 16px 18px; margin-bottom: 8px; }
+.big { font: 800 3.8rem/1 var(--display); color: var(--acc); }
+.note { color: var(--muted); font-size: 0.95rem; margin: 6px 0 4px; }
+#rank .track { margin: 10px 0 2px; }
+.rrow { display: flex; justify-content: space-between; font-weight: 700; margin-bottom: 8px; }
+#ladder .track { margin-bottom: 6px; }
+#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 22px); z-index: 20; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 12px 22px; border-radius: 999px; font-weight: 700; background: rgba(20,24,52,0.72); border: 1px solid rgba(255,255,255,0.3); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: opacity 0.25s, transform 0.25s; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { body::before { animation: none; } .fill, #toast { transition: none; } .score.bump { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1 class="mark"><span class="swatches" aria-hidden="true"><i style="background:#4fd2ff"></i><i style="background:#ffc86b"></i><i style="background:#ff6fd8"></i><i style="background:#9a7dff"></i></span>Eco Bot</h1>
+    <div class="score" id="score" aria-label="Points"><b id="pts">0</b>pts</div></div>
+  <nav id="nav">
+    <button data-p="scan" aria-current="page">Scan</button>
+    <button data-p="guide" aria-current="false">Guide</button>
+    <button data-p="log" aria-current="false">Log</button>
+    <button data-p="rewards" aria-current="false">Rewards</button>
+    <button data-p="about" aria-current="false">About</button>
+  </nav>
+
+  <section class="page" id="p-scan">
+    <div class="frame">
+      <video id="video" autoplay muted playsinline></video>
+      <img id="shot" alt="Photo being checked" hidden>
+      <div class="overlay" id="overlay">
+        <p id="overlayMsg">Allow camera access when asked.</p>
+        <button class="btn solid" id="start" type="button">Start camera</button>
+      </div>
+      <button id="flip" type="button" hidden>Flip</button>
+      <button id="torch" type="button" hidden>Light</button>
+    </div>
+    <input type="range" id="zoom" aria-label="Zoom" hidden>
+    <div>
+      <h2 class="word" id="word" aria-live="polite"></h2>
+      <p class="sub" id="sub">Hold one item in the frame.</p>
+      <ul class="tips" id="tips"></ul>
+    </div>
+    <div class="actions">
+      <button class="btn" id="pause" type="button" disabled>Pause</button>
+      <button class="btn" id="log" type="button" disabled>Log it</button>
+      <button class="btn" id="speak" type="button" disabled>Read aloud</button>
+      <button class="btn" id="photo" type="button">Photo</button>
+      <input type="file" id="pick" accept="image/*" hidden>
+    </div>
+    <div id="bars"></div>
+  </section>
+
+  <section class="page" id="p-guide" hidden>
+    <h2 class="title">Guide</h2>
+    <label class="sect" for="q">Can I recycle…?</label>
+    <input id="q" type="search" placeholder="Try pizza box" autocomplete="off">
+    <ul class="recent" id="hits"></ul>
+    <p class="plain lede">Or tap a material to see what goes in and what stays out.</p>
+    <div id="guide"></div>
+  </section>
+
+  <section class="page" id="p-log" hidden>
+    <h2 class="title">Log</h2>
+    <p class="sub" id="total"></p>
+    <div class="week" id="week" role="img" aria-label="Items sorted per day this week"></div>
+    <div id="counts"></div>
+    <h3 class="sect">Latest</h3>
+    <ul class="recent" id="recent"></ul>
+    <div class="actions">
+      <button class="btn" id="share" type="button">Share log</button>
+      <button class="btn" id="undo" type="button">Undo last</button>
+      <button class="btn" id="clear" type="button">Clear log</button>
+    </div>
+    <p class="plain" id="shareMsg" aria-live="polite"></p>
+  </section>
+
+  <section class="page" id="p-rewards" hidden>
+    <h2 class="title">Rewards</h2>
+    <span class="soon">Coming soon</span>
+    <div class="recent" id="rank"></div>
+    <h3 class="sect">What your points will unlock</h3>
+    <p class="plain" style="margin:0 0 10px">1 RM for every 1,000 points, up to RM 50. Or 50,000 points for 1,000 Robux.</p>
+    <ul class="recent" id="ladder"></ul>
+    <p class="plain">Rewards aren’t live yet, and points can’t be redeemed for anything today. Points are saved on this phone only.</p>
+  </section>
+  <div id="toast" role="status"></div>
+
+  <section class="page" id="p-about" hidden>
+    <h2 class="title">About</h2>
+    <p class="plain">Eco Bot compares what your camera sees with the photos of paper, plastic, leaves and metal used to train it, then shows how sure it is.</p>
+    <p class="plain">It can be wrong. Shiny paper, clear plastic and crushed cans are hard. Below 70% it says it isn’t sure instead of guessing.</p>
+    <p class="plain">Each item you log earns 1 point. Collect points to climb from Stardust to Galaxy.</p>
+    <p class="plain">Rules change from city to city. If your council’s list disagrees with a tip here, follow the council.</p>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js"></script>
+<script>
+  // ▼▼▼ YOUR TEACHABLE MACHINE MODEL LINK ▼▼▼
+  const MODEL_URL = "https://teachablemachine.withgoogle.com/models/fhAgG_wbs/";
+  // ▲▲▲ ▲▲▲
+
+  const CONFIDENT = 0.7;
+  const MAT = {
+    paper: { name: "Paper", bg: "#4fd2ff", fg: "#000",
+      goes: ["Newspaper, magazines, office paper", "Flattened cardboard", "Paper bags and envelopes"],
+      out: ["Greasy pizza boxes", "Used tissues and napkins", "Wax- or foil-lined paper"],
+      tips: ["Keep it dry. Wet paper can’t be recycled.", "Flatten boxes and peel off plastic windows."] },
+    plastic: { name: "Plastic", bg: "#ffc86b", fg: "#000",
+      goes: ["Rinsed bottles and tubs", "Jugs and detergent bottles", "Rigid trays, if your city takes them"],
+      out: ["Plastic bags and film", "Foam takeaway boxes", "Anything with food still in it"],
+      tips: ["Empty and rinse it first.", "Check the number in the triangle against your city’s list."] },
+    leaf: { name: "Leaf", bg: "#ff6fd8", fg: "#000",
+      goes: ["Leaves and grass clippings", "Plant trimmings", "Fruit and vegetable scraps"],
+      out: ["Plastic bags, even ‘compostable’ ones", "Diseased plants", "Cooked food and meat"],
+      tips: ["Leaves are compost, not recycling.", "Dry leaves also work as garden mulch."] },
+    metal: { name: "Metal", bg: "#9a7dff", fg: "#000",
+      goes: ["Rinsed food and drink cans", "Foil balled to fist size", "Clean metal lids"],
+      out: ["Aerosols that aren’t empty", "Batteries", "Paint cans with paint inside"],
+      tips: ["Rinse cans. Labels can stay on.", "Never puncture an aerosol can."] }
+  };
+  const keyOf = (n) => { n = n.toLowerCase(); return n.includes("plast") ? "plastic" : Object.keys(MAT).find((k) => n.includes(k)) || null; };
+  const $ = (id) => document.getElementById(id);
+  const video = $("video"), overlay = $("overlay"), overlayMsg = $("overlayMsg");
+  const startBtn = $("start"), flipBtn = $("flip"), pauseBtn = $("pause"), logBtn = $("log"), speakBtn = $("speak");
+  const wordEl = $("word"), subEl = $("sub"), tipsEl = $("tips"), barsEl = $("bars");
+  const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+  const torchBtn = $("torch"), shot = $("shot"), photoBtn = $("photo"), pick = $("pick"), q = $("q"), hits = $("hits"), zoomEl = $("zoom");
+  let torchOn = false;
+
+  let model = null, stream = null, facing = "environment", rows = {}, running = false, last = 0;
+  let page = "scan", paused = false, current = null, smooth = {}, streakName = null, streak = 0, buzzed = null, log = [];
+  try { log = JSON.parse(localStorage.getItem("ecobot-log") || "[]"); } catch (e) {}
+
+  function setTheme(k) {
+    const m = k && MAT[k];
+    document.documentElement.style.setProperty("--acc", m ? m.bg : "#e8ecff");
+  }
+
+  function show(p) {
+    page = p;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    document.querySelectorAll(".page").forEach((s) => { s.hidden = s.id !== "p-" + p; });
+    document.querySelectorAll("#nav button").forEach((b) => b.setAttribute("aria-current", b.dataset.p === p ? "page" : "false"));
+    setTheme(p === "scan" && current ? keyOf(current) : null);
+    if (p === "log") renderLog();
+    if (p === "rewards") renderRewards();
+  }
+  $("nav").addEventListener("click", (e) => { if (e.target.dataset.p) show(e.target.dataset.p); });
+
+  // Guide page
+  $("guide").innerHTML = Object.values(MAT).map((m, i) =>
+    '<details style="--c:' + m.bg + '"' + (i === 0 ? " open" : "") + "><summary>" + m.name + "</summary>" +
+    "<h4>Goes in</h4><ul>" + m.goes.map((t) => "<li>" + t + "</li>").join("") + "</ul>" +
+    "<h4>Keep out</h4><ul>" + m.out.map((t) => "<li>" + t + "</li>").join("") + "</ul></details>").join("");
+
+  // Log page
+  function saveLog() { try { localStorage.setItem("ecobot-log", JSON.stringify(log.slice(-200))); } catch (e) {} }
+  function renderLog() {
+    const counts = {};
+    Object.keys(MAT).forEach((k) => (counts[k] = 0));
+    log.forEach((l) => { counts[l.n] = (counts[l.n] || 0) + 1; });
+    const day = (t) => new Date(t).toDateString(), per = {}, now = new Date();
+    log.forEach((l) => { per[day(l.t)] = (per[day(l.t)] || 0) + 1; });
+    let run = 0;
+    const d = new Date(now);
+    if (!per[day(d)]) d.setDate(d.getDate() - 1);
+    while (per[day(d)]) { run++; d.setDate(d.getDate() - 1); }
+    $("total").textContent = log.length + (log.length === 1 ? " item sorted. " : " items sorted. ") +
+      (per[day(now)] || 0) + " today. Streak: " + run + (run === 1 ? " day." : " days.");
+    const days = [];
+    for (let i = 6; i >= 0; i--) { const x = new Date(now); x.setDate(x.getDate() - i); days.push(x); }
+    const max = Math.max(1, ...days.map((x) => per[day(x)] || 0)), wk = $("week");
+    wk.innerHTML = "";
+    days.forEach((x, i) => {
+      const n = per[day(x)] || 0, c = document.createElement("div"), a = document.createElement("span"),
+        bar = document.createElement("i"), l = document.createElement("span");
+      c.className = "col"; a.textContent = n;
+      bar.style.height = Math.max(3, Math.round((n / max) * 70)) + "px";
+      l.textContent = x.toLocaleDateString([], { weekday: "narrow" });
+      if (i === 6) l.style.textDecoration = "underline";
+      c.append(a, bar, l); wk.appendChild(c);
+    });
+    $("undo").disabled = !log.length;
+    $("counts").innerHTML = Object.entries(counts).map(([k, v]) =>
+      "<div class='count'><span>" + (MAT[k] ? MAT[k].name : k) + "</span><b>" + v + "</b></div>").join("");
+    const ul = $("recent");
+    ul.innerHTML = "";
+    if (!log.length) { ul.innerHTML = "<li>Nothing logged yet. Scan an item and tap Log it.</li>"; return; }
+    log.slice(-8).reverse().forEach((l) => {
+      const li = document.createElement("li");
+      li.textContent = (MAT[l.n] ? MAT[l.n].name : l.n) + ", " + new Date(l.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      ul.appendChild(li);
+    });
+  }
+  $("clear").addEventListener("click", () => { log = []; saveLog(); renderLog(); });
+
+  // Model and camera
+  async function loadModel() {
+    if (model) return;
+    if (!MODEL_URL || MODEL_URL.includes("PASTE_YOUR")) throw new Error("Add your model link to MODEL_URL in the script.");
+    const base = MODEL_URL.endsWith("/") ? MODEL_URL : MODEL_URL + "/";
+    try { model = await tmImage.load(base + "model.json", base + "metadata.json"); }
+    catch (e) { throw new Error("Couldn’t load the model. Check MODEL_URL and your connection."); }
+    barsEl.innerHTML = "";
+    model.getClassLabels().forEach((name) => {
+      const k = keyOf(name), row = document.createElement("div");
+      row.className = "bar";
+      row.innerHTML = "<span></span><div class='track'><div class='fill'></div></div><b>0%</b>";
+      row.firstChild.textContent = k ? MAT[k].name : name;
+      barsEl.appendChild(row);
+      rows[name] = { fill: row.querySelector(".fill"), pct: row.querySelector("b") };
+    });
+  }
+
+  async function startStream() {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing }, audio: false });
+    video.srcObject = stream;
+    video.classList.toggle("mirror", facing === "user");
+    await video.play();
+    setPaused(false);
+    const t = stream.getVideoTracks()[0], caps = t.getCapabilities ? t.getCapabilities() : {};
+    torchOn = false; torchBtn.textContent = "Light"; torchBtn.hidden = !caps.torch;
+    const z = caps.zoom;
+    zoomEl.hidden = !z;
+    if (z) { zoomEl.min = z.min; zoomEl.max = z.max; zoomEl.step = z.step || 0.1; zoomEl.value = (t.getSettings().zoom) || z.min; }
+  }
+
+  async function start() {
+    startBtn.hidden = true;
+    overlay.hidden = false;
+    overlayMsg.textContent = "Loading…";
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("No camera here. Open the pen in Full Page view.");
+      await startStream();
+      await loadModel();
+      overlay.hidden = true; flipBtn.hidden = false; pauseBtn.disabled = false;
+      if (!running) { running = true; requestAnimationFrame(loop); }
+    } catch (err) {
+      console.error(err);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+      overlayMsg.textContent = err && err.name === "NotAllowedError" ? "Camera blocked. Allow access for this page, then try again." : (err.message || "Something went wrong.");
+      startBtn.textContent = "Try again"; startBtn.hidden = false;
+    }
+  }
+
+  async function flip() {
+    facing = facing === "environment" ? "user" : "environment";
+    try { await startStream(); } catch (e) { facing = facing === "environment" ? "user" : "environment"; try { await startStream(); } catch (e2) {} }
+  }
+
+  function setPaused(p) {
+    paused = p;
+    pauseBtn.textContent = p ? "Resume" : "Pause";
+    if (!p) shot.hidden = true;
+    if (p) video.pause(); else video.play().catch(() => {});
+  }
+
+  function paint(list) {
+    let top = null;
+    list.forEach((p) => {
+      if (!top || p.probability > top.probability) top = p;
+      const r = rows[p.className], v = Math.round(p.probability * 100);
+      if (r) { r.fill.style.width = v + "%"; r.pct.textContent = v + "%"; }
+    });
+    const sure = top.probability >= CONFIDENT ? top.className : null;
+    current = sure;
+    render(top, sure);
+    logBtn.disabled = speakBtn.disabled = !sure;
+    return sure;
+  }
+
+  async function loop(now) {
+    requestAnimationFrame(loop);
+    if (!model || page !== "scan" || paused || video.readyState < 2 || now - last < 150) return;
+    last = now;
+    const preds = await model.predict(video);
+    const sure = paint(preds.map((p) => ({
+      className: p.className,
+      probability: (smooth[p.className] = 0.6 * (smooth[p.className] ?? p.probability) + 0.4 * p.probability)
+    })));
+    if (sure && sure === streakName) streak++; else { streakName = sure; streak = 0; }
+    if (!sure) buzzed = null;
+    if (sure && streak >= 4 && sure !== buzzed) { buzzed = sure; if (navigator.vibrate) navigator.vibrate(50); }
+  }
+
+  function render(top, sure) {
+    if (!sure) {
+      put(wordEl, "Not sure"); put(subEl, "Move closer or add light.");
+      tipsEl.style.visibility = "hidden"; setTheme(null); return;
+    }
+    const k = keyOf(sure), m = k && MAT[k];
+    put(wordEl, m ? m.name : sure);
+    put(subEl, Math.round(top.probability * 100) + "% sure");
+    setTheme(k);
+    tipsEl.style.visibility = "visible";
+    if (tipsEl.dataset.k !== sure) {
+      tipsEl.dataset.k = sure; tipsEl.innerHTML = "";
+      (m ? m.tips : ["Check your city’s recycling list for this item."]).forEach((t) => {
+        const li = document.createElement("li"); li.textContent = t; tipsEl.appendChild(li);
+      });
+    }
+  }
+
+  startBtn.addEventListener("click", start);
+  flipBtn.addEventListener("click", flip);
+  pauseBtn.addEventListener("click", () => { if (!stream) { start(); return; } setPaused(!paused); });
+  logBtn.addEventListener("click", () => {
+    if (!current) return;
+    log.push({ n: keyOf(current) || current, t: Date.now() });
+    saveLog();
+    const before = points;
+    points++; savePoints(); celebrate(before);
+    logBtn.textContent = "+1 point";
+    setTimeout(() => { logBtn.textContent = "Log it"; }, 1000);
+  });
+  speakBtn.addEventListener("click", () => {
+    if (!current || !("speechSynthesis" in window)) return;
+    const m = MAT[keyOf(current)];
+    speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance((m ? m.name + ". " + m.tips.join(" ") : current)));
+  });
+
+  // Light
+  torchBtn.addEventListener("click", async () => {
+    const t = stream && stream.getVideoTracks()[0];
+    if (!t) return;
+    try {
+      await t.applyConstraints({ advanced: [{ torch: !torchOn }] });
+      torchOn = !torchOn; torchBtn.textContent = torchOn ? "Light on" : "Light";
+    } catch (e) {}
+  });
+
+  // Photo from gallery
+  photoBtn.addEventListener("click", () => pick.click());
+  pick.addEventListener("change", async () => {
+    const f = pick.files[0]; pick.value = "";
+    if (!f) return;
+    try {
+      await loadModel();
+      const img = new Image(), url = URL.createObjectURL(f);
+      img.src = url; await img.decode();
+      const preds = await model.predict(img);
+      shot.src = url; shot.hidden = false;
+      if (stream) setPaused(true);
+      else { paused = true; overlay.hidden = true; pauseBtn.disabled = false; pauseBtn.textContent = "Camera"; }
+      preds.forEach((p) => { smooth[p.className] = p.probability; });
+      paint(preds);
+    } catch (e) { put(subEl, e.message || "Couldn’t read that photo."); }
+  });
+
+  // Can I recycle…?
+  const ITEMS = [
+    ["Pizza box", "Paper", "Clean lid only. Greasy parts go to compost or trash."],
+    ["Cardboard box", "Paper", "Flatten it and remove loose tape."],
+    ["Newspaper", "Paper", "Keep it dry."],
+    ["Receipt", "Trash", "Most receipts are thermal paper and can’t be recycled."],
+    ["Tissue", "Not recycling", "Compost if plain, otherwise trash."],
+    ["Coffee cup", "Usually trash", "Paper cups have a plastic lining."],
+    ["Plastic bottle", "Plastic", "Empty and rinse. Follow your city’s rule on caps."],
+    ["Yogurt tub", "Plastic", "Rinse it out first."],
+    ["Takeaway container", "Plastic", "Only if rinsed and your city accepts it. Foam goes in trash."],
+    ["Plastic bag", "Store drop-off", "Not usually curbside. Return it to a store bin."],
+    ["Bubble wrap", "Store drop-off", "Treat it like plastic bags."],
+    ["Soda can", "Metal", "Rinse it. Crushing is optional."],
+    ["Tin can", "Metal", "Rinse it. Labels can stay on."],
+    ["Foil", "Metal", "Clean foil only, balled to fist size."],
+    ["Aerosol can", "Metal", "Only if completely empty. Never puncture."],
+    ["Battery", "Hazardous", "Take it to a drop-off point. Never bin it."],
+    ["Light bulb", "Hazardous", "Use a store or council drop-off."],
+    ["Glass jar", "Glass", "This app doesn’t scan glass. Check your city’s list."],
+    ["Food scraps", "Leaf (compost)", "Skip meat and cooked food."],
+    ["Grass clippings", "Leaf (compost)", "Fine for compost or a green-waste bin."]
+  ];
+  q.addEventListener("input", () => {
+    const v = q.value.trim().toLowerCase();
+    hits.innerHTML = "";
+    if (!v) return;
+    const found = ITEMS.filter((i) => i[0].toLowerCase().includes(v)).slice(0, 6);
+    if (!found.length) { hits.innerHTML = "<li>No match. Check your city’s list.</li>"; return; }
+    found.forEach(([n, w, note]) => {
+      const li = document.createElement("li"), b = document.createElement("b");
+      b.textContent = n + ": " + w + ".";
+      li.appendChild(b); li.appendChild(document.createTextNode(" " + note));
+      hits.appendChild(li);
+    });
+  });
+
+  // Share log
+  $("share").addEventListener("click", async () => {
+    const c = {}, msg = $("shareMsg");
+    log.forEach((l) => { c[l.n] = (c[l.n] || 0) + 1; });
+    const text = "My Eco Bot log: " + (log.length
+      ? Object.entries(c).map(([k, v]) => v + " " + (MAT[k] ? MAT[k].name : k)).join(", ") : "nothing logged yet") + ".";
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); msg.textContent = "Copied to clipboard."; }
+    } catch (e) { if (!e || e.name !== "AbortError") msg.textContent = "Couldn’t share from here. Try Full Page view."; }
+  });
+
+  // Zoom
+  zoomEl.addEventListener("input", () => {
+    const t = stream && stream.getVideoTracks()[0];
+    if (t) t.applyConstraints({ advanced: [{ zoom: +zoomEl.value }] }).catch(() => {});
+  });
+
+  // Undo last log entry
+  $("undo").addEventListener("click", () => { log.pop(); points = Math.max(0, points - 1); savePoints(); saveLog(); renderLog(); });
+
+  // Points, ranks and rewards
+  let points = 0, toastT;
+  try { const v = parseInt(localStorage.getItem("ecobot-points"), 10); points = Number.isNaN(v) ? log.length : v; } catch (e) { points = log.length; }
+  const RANKS = [["Stardust", 0], ["Comet", 10], ["Planet", 50], ["Star", 150], ["Nebula", 400], ["Galaxy", 1000]];
+  const LADDER = [["RM 1", 1000], ["RM 5", 5000], ["RM 10", 10000], ["RM 25", 25000], ["RM 50", 50000], ["1,000 Robux", 50000]];
+  const GOAL = 5;
+  const rankIdx = (n) => RANKS.reduce((r, x, i) => (n >= x[1] ? i : r), 0);
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+  function updateScore(bump) {
+    $("pts").textContent = points.toLocaleString();
+    if (bump) { const sc = $("score"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
+  }
+  function savePoints() { try { localStorage.setItem("ecobot-points", String(points)); } catch (e) {} updateScore(false); }
+  function celebrate(before) {
+    updateScore(true);
+    const up = rankIdx(points) > rankIdx(before);
+    toast(up ? "Rank up: " + RANKS[rankIdx(points)][0] : "+1 point");
+    if (navigator.vibrate) navigator.vibrate(up ? [60, 40, 60, 40, 120] : 40);
+  }
+  function bar(frac) {
+    const t = document.createElement("div"), f = document.createElement("div");
+    t.className = "track"; f.className = "fill"; f.style.width = Math.round(Math.max(0, Math.min(1, frac)) * 100) + "%";
+    t.appendChild(f); return t;
+  }
+  function line(cls, text) { const d = document.createElement("div"); d.className = cls; d.textContent = text; return d; }
+  function renderRewards() {
+    const i = rankIdx(points), next = RANKS[i + 1], box = $("rank");
+    box.innerHTML = "";
+    box.append(line("big", points.toLocaleString()), line("", "points. Rank: " + RANKS[i][0]));
+    if (next) box.append(bar((points - RANKS[i][1]) / (next[1] - RANKS[i][1])), line("note", (next[1] - points) + " more to reach " + next[0] + "."));
+    else box.append(line("note", "Top rank reached."));
+    const today = log.filter((l) => new Date(l.t).toDateString() === new Date().toDateString()).length;
+    box.append(line("note", "Daily goal: " + Math.min(today, GOAL) + " of " + GOAL + " items today."), bar(today / GOAL));
+    const ul = $("ladder");
+    ul.innerHTML = "";
+    LADDER.forEach(([name, need]) => {
+      const li = document.createElement("li"), row = document.createElement("div");
+      row.className = "rrow";
+      row.append(line("", name), line("", need.toLocaleString() + " pts"));
+      li.append(row, bar(points / need), line("note", Math.max(0, need - points).toLocaleString() + " to go. Locked until rewards open."));
+      ul.appendChild(li);
+    });
+  }
+  updateScore(false);
+</script>
+</body>
+</html>
