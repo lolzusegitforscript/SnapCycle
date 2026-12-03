@@ -80,7 +80,7 @@ let claimedAdminHash: { salt: Buffer; hash: Buffer } | null = null;
 const revokedJtis = new Set<string>();
 const failedAttempts = new Map<string, { count: number; resetAt: number }>();
 
-const DEFAULT_TEACHABLE_MACHINE_URL = "https://teachablemachine.withgoogle.com/models/fhAgG_wbs/";
+const DEFAULT_TEACHABLE_MACHINE_URL = "https://teachablemachine.withgoogle.com/models/BarAg_g9A/";
 
 function validateTeachableMachineUrl(raw: unknown): string {
   if (typeof raw !== "string") {

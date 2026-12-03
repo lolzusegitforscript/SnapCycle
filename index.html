@@ -78,12 +78,14 @@
       z-index: 79;
       pointer-events: none;
       opacity: 0;
-      -webkit-backdrop-filter: blur(5px) saturate(185%) brightness(1.14);
-      backdrop-filter: blur(5px) saturate(185%) brightness(1.14);
-      background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.24), rgba(50, 223, 137, 0.08) 46%, rgba(255, 77, 148, 0.07) 78%, transparent 100%);
+      -webkit-backdrop-filter: blur(6px) saturate(190%) brightness(1.15);
+      backdrop-filter: blur(6px) saturate(190%) brightness(1.15);
+      background: radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.32), rgba(50, 223, 137, 0.18) 42%, rgba(255, 77, 148, 0.20) 78%, transparent 100%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.56),
-        inset 0 -1px 0 rgba(255, 77, 148, 0.24);
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 0 rgba(255, 77, 148, 0.38),
+        0 0 28px rgba(50, 223, 137, 0.32),
+        0 0 42px rgba(255, 77, 148, 0.28);
       will-change: transform, width, height, border-radius, opacity;
       transition: opacity 180ms ease;
     }
@@ -318,7 +320,7 @@
       order: 3;
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       align-items: center;
       padding: 4px;
       border-radius: 999px;
@@ -379,14 +381,18 @@
       align-items: center;
       justify-content: center;
       min-height: 40px;
-      padding: 8px 4px;
+      padding: 6px 2px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
       color: rgba(255, 255, 255, 0.68);
       transition: color 160ms ease;
+    }
+
+    @media (min-width: 480px) {
+      .nav-link { padding: 8px 4px; font-size: 0.78rem; }
     }
 
     .nav-link:hover { color: #FFFFFF; }
@@ -998,8 +1004,73 @@
     .display-2xl { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; color: #FFFFFF; }
     .display-3xl { font-family: var(--font-display); font-size: 1.85rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.025em; color: #FFFFFF; }
 
+    /* Interactive Floating Score Popups & Confetti */
+    .floating-score-popup {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.6);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #32DF89;
+      background: rgba(6, 16, 11, 0.92);
+      border: 1px solid rgba(50, 223, 137, 0.5);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      animation: floatUp 1000ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-score-popup.bonus {
+      color: #FF4D94;
+      border-color: rgba(255, 77, 148, 0.6);
+      font-size: 1.15rem;
+      box-shadow: 0 12px 32px rgba(255, 77, 148, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -18px) scale(1.1); }
+      75% { opacity: 1; transform: translate(-50%, -48px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -70px) scale(0.85); }
+    }
+
+    .glass-confetti-particle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 3px;
+      z-index: 99;
+      pointer-events: none;
+      transform-origin: center center;
+      animation: confettiExplode 800ms cubic-bezier(0.25, 1, 0.5, 1) forwards;
+    }
+
+    @keyframes confettiExplode {
+      0% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx, 0), var(--ty, 0)) scale(0.3) rotate(360deg); }
+    }
+
+    /* Minigame arcade styles */
+    .speed-bin-btn {
+      transition: transform 120ms ease, background 160ms ease, border-color 160ms ease;
+    }
+    .speed-bin-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+    .speed-bin-btn:active {
+      transform: scale(0.96);
+    }
+    .speed-heart {
+      transition: opacity 200ms ease, transform 200ms ease;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .fill, .toast { transition: none !important; }
+      .fill, .toast, .floating-score-popup, .glass-confetti-particle { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -1020,15 +1091,22 @@
         <nav class="nav-slider-track" id="nav-slider-track" aria-label="Primary">
           <div class="nav-slider-thumb" id="nav-slider-thumb" aria-hidden="true"></div>
           <button type="button" class="nav-link" data-nav="scan" aria-current="page">Scan</button>
+          <button type="button" class="nav-link" data-nav="games">Games</button>
           <button type="button" class="nav-link" data-nav="assistant">Assistant</button>
           <button type="button" class="nav-link" data-nav="log">Log</button>
           <button type="button" class="nav-link" data-nav="rewards">Rewards</button>
           <button type="button" class="nav-link" data-nav="about">About</button>
         </nav>
 
-        <button type="button" class="score-btn liquid-btn jiggle" id="header-score" data-nav="rewards">
-          <span class="score-num" id="hdr-pts">0</span><span class="score-pts">pts</span><span class="score-sep" aria-hidden="true">·</span><span class="score-rank" id="hdr-rank">Stardust</span>
-        </button>
+        <div style="display:flex;align-items:center;gap:8px">
+          <button type="button" class="btn-xs liquid-btn jiggle" id="btn-sound-toggle" aria-label="Toggle Sound Effects" title="Toggle Sound Effects">
+            <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:block"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+            <svg id="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>
+          </button>
+          <button type="button" class="score-btn liquid-btn jiggle" id="header-score" data-nav="rewards">
+            <span class="score-num" id="hdr-pts">0</span><span class="score-pts">pts</span><span class="score-sep" aria-hidden="true">·</span><span class="score-rank" id="hdr-rank">Stardust</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1087,6 +1165,14 @@
             <input type="range" id="zoom-range" />
             <span id="zoom-val" class="tabular-nums" style="width:2.6rem;text-align:right;font-size:0.75rem;font-weight:700">1.0×</span>
           </div>
+
+          <div class="liquid-glass physics-card" style="margin-top:14px;padding:12px 14px;border-radius:20px;display:flex;flex-wrap:wrap;align-items:center;gap:8px" data-lg-config='{"blurAmount":0.2,"refraction":0.7,"chromAberration":0.05,"cornerRadius":20}'>
+            <span class="soft" style="font-size:0.75rem;font-weight:700">Simulate item:</span>
+            <button type="button" class="btn-xs liquid-btn jiggle sample-sim-btn" data-sample="paper" title="Test with Cardboard Box">📦 Box</button>
+            <button type="button" class="btn-xs liquid-btn jiggle sample-sim-btn" data-sample="plastic" title="Test with Water Bottle">🧴 Bottle</button>
+            <button type="button" class="btn-xs liquid-btn jiggle sample-sim-btn" data-sample="leaf" title="Test with Garden Leaves">🍂 Leaves</button>
+            <button type="button" class="btn-xs liquid-btn jiggle sample-sim-btn" data-sample="metal" title="Test with Soda Can">🥫 Can</button>
+          </div>
         </div>
 
         <div class="col-6 stack">
@@ -1120,6 +1206,187 @@
             </div>
             <div id="bars-empty" class="soft" style="font-size:0.875rem">Start the camera or choose a photo to see live class probabilities.</div>
             <div class="bars-list" id="bars-list" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MINIGAMES ARCADE PAGE -->
+      <section id="page-games" class="stack-lg" aria-label="Eco Minigames" hidden>
+        <header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="swatch" style="background:#32DF89;width:8px;height:24px" aria-hidden="true"></span>
+              <h1 class="page-title" style="margin:0">Eco Arcade</h1>
+            </div>
+            <p class="page-desc">Play reflex mini-games to master recycling bins, build streak combos, and earn real points for your rewards ladder.</p>
+          </div>
+          <!-- Game Tab Switcher -->
+          <div style="display:flex;gap:8px" class="liquid-bar" style="padding:4px;border-radius:999px">
+            <button type="button" class="btn-sm liquid-btn-solid jiggle" id="tab-btn-speed" data-game="speed">⚡ Speed Sorter</button>
+            <button type="button" class="btn-sm liquid-btn jiggle" id="tab-btn-quiz" data-game="quiz">✨ Recycle Rush</button>
+          </div>
+        </header>
+
+        <!-- GAME 1: SPEED SORTER -->
+        <div id="game-view-speed" class="grid-12">
+          <div class="col-7 stack">
+            <div class="liquid-glass card physics-card" id="speed-game-card" data-lg-config='{"blurAmount":0.26,"refraction":0.78,"chromAberration":0.06,"cornerRadius":28}'>
+              <!-- Game Header Status Bar -->
+              <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line)">
+                <div style="display:flex;align-items:baseline;gap:8px">
+                  <span class="soft" style="font-size:0.75rem;font-weight:700">SCORE</span>
+                  <span class="display-3xl tabular-nums" id="speed-score" style="color:#32DF89">0</span>
+                  <span class="soft tabular-nums" id="speed-combo-badge" style="font-size:0.8rem;color:#FF4D94;font-weight:700">Combo x1</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:14px">
+                  <div style="display:flex;align-items:center;gap:4px" id="speed-lives" aria-label="Lives">
+                    <span class="speed-heart" style="color:#FF4D94;font-size:1.1rem">❤️</span>
+                    <span class="speed-heart" style="color:#FF4D94;font-size:1.1rem">❤️</span>
+                    <span class="speed-heart" style="color:#FF4D94;font-size:1.1rem">❤️</span>
+                  </div>
+                  <div style="display:flex;align-items:baseline;gap:4px">
+                    <span class="soft" style="font-size:0.75rem;font-weight:700">TIME</span>
+                    <span class="tabular-nums" id="speed-timer" style="font-family:var(--font-display);font-size:1.45rem;font-weight:800;color:#FFFFFF">30s</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Conveyor Arena & Item Display -->
+              <div id="conveyor-arena" style="position:relative;margin:24px 0;padding:28px 16px;border-radius:24px;border:1px solid rgba(255,255,255,0.18);background:linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(12,24,18,0.52) 100%);text-align:center;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden">
+                <div id="speed-item-box" class="physics-card" style="cursor:grab;touch-action:none;user-select:none;transition:transform 120ms ease">
+                  <div id="speed-item-icon" style="font-size:4rem;line-height:1;margin-bottom:8px">📦</div>
+                  <h2 id="speed-item-name" style="margin:0;font-size:1.35rem;font-weight:800;color:#FFFFFF">Cardboard Box</h2>
+                  <div id="speed-item-hint" class="soft" style="margin-top:4px;font-size:0.82rem">Drag or tap the correct bin below!</div>
+                </div>
+                <!-- Time progress bar for item -->
+                <div class="track" style="position:absolute;bottom:0;left:0;right:0;height:4px;background:rgba(255,255,255,0.12)">
+                  <div id="speed-item-bar" class="fill" style="width:100%;background:linear-gradient(90deg, #32DF89 0%, #FF4D94 100%)"></div>
+                </div>
+              </div>
+
+              <!-- 4 Glass Target Bins -->
+              <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:10px" id="speed-bins">
+                <button type="button" class="liquid-btn jiggle speed-bin-btn" data-bin="paper" style="padding:14px 10px;border-radius:20px;display:flex;align-items:center;gap:10px;justify-content:flex-start">
+                  <span style="font-size:1.5rem">📄</span>
+                  <div style="text-align:left">
+                    <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem">Paper</div>
+                    <div class="soft" style="font-size:0.72rem">Key: [ 1 ]</div>
+                  </div>
+                </button>
+                <button type="button" class="liquid-btn jiggle speed-bin-btn" data-bin="plastic" style="padding:14px 10px;border-radius:20px;display:flex;align-items:center;gap:10px;justify-content:flex-start;border-color:rgba(255,77,148,0.38)">
+                  <span style="font-size:1.5rem">🧴</span>
+                  <div style="text-align:left">
+                    <div style="font-weight:800;color:#FF4D94;font-size:0.95rem">Plastic</div>
+                    <div class="soft" style="font-size:0.72rem">Key: [ 2 ]</div>
+                  </div>
+                </button>
+                <button type="button" class="liquid-btn jiggle speed-bin-btn" data-bin="leaf" style="padding:14px 10px;border-radius:20px;display:flex;align-items:center;gap:10px;justify-content:flex-start;border-color:rgba(50,223,137,0.38)">
+                  <span style="font-size:1.5rem">🍂</span>
+                  <div style="text-align:left">
+                    <div style="font-weight:800;color:#32DF89;font-size:0.95rem">Compost</div>
+                    <div class="soft" style="font-size:0.72rem">Key: [ 3 ]</div>
+                  </div>
+                </button>
+                <button type="button" class="liquid-btn jiggle speed-bin-btn" data-bin="metal" style="padding:14px 10px;border-radius:20px;display:flex;align-items:center;gap:10px;justify-content:flex-start">
+                  <span style="font-size:1.5rem">🥫</span>
+                  <div style="text-align:left">
+                    <div style="font-weight:800;color:#FF8EC0;font-size:0.95rem">Metal</div>
+                    <div class="soft" style="font-size:0.72rem">Key: [ 4 ]</div>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Controls row -->
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)">
+                <span class="soft" id="speed-feedback" style="font-size:0.85rem">Tap the matching bin button as fast as you can!</span>
+                <button type="button" class="btn-sm liquid-btn-solid jiggle" id="speed-start-btn">Start Game</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- High Scores & Stats Sidebar -->
+          <div class="col-5 stack">
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+              <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:800">Arcade Records</h2>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
+                <span class="soft">Your Best Score</span>
+                <span class="display-2xl tabular-nums" id="speed-high-score" style="color:#32DF89">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
+                <span class="soft">Highest Streak</span>
+                <span class="display-2xl tabular-nums" id="speed-best-streak" style="color:#FF4D94">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
+                <span class="soft">Arcade Points Banked</span>
+                <span class="display-2xl tabular-nums" id="speed-total-points">0 pts</span>
+              </div>
+              <p class="soft" style="margin:16px 0 0;font-size:0.8rem">Points earned in Arcade games add directly to your Eco Bot level and rewards rank!</p>
+            </div>
+
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+              <h2 style="margin:0 0 8px;font-size:0.95rem;font-weight:700">Pro Tips</h2>
+              <ul class="tips-list" style="font-size:0.85rem">
+                <li><span class="tip-dot" aria-hidden="true"></span><span>Build streaks to multiply your points up to 5x.</span></li>
+                <li><span class="tip-dot" aria-hidden="true"></span><span>Use keys 1, 2, 3, 4 on desktop for instant reflexes!</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME 2: RECYCLE RUSH QUIZ -->
+        <div id="game-view-quiz" class="grid-12" hidden>
+          <div class="col-7 stack">
+            <div class="liquid-glass card physics-card" id="quiz-game-card" data-lg-config='{"blurAmount":0.26,"refraction":0.78,"chromAberration":0.06,"cornerRadius":28}'>
+              <!-- Quiz Header -->
+              <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--line)">
+                <div>
+                  <span class="soft tabular-nums" id="quiz-progress-text" style="font-size:0.8rem;font-weight:700">Question 1 / 10</span>
+                  <div class="track" style="width:140px;height:6px;margin-top:6px"><div class="fill" id="quiz-progress-bar" style="width:10%"></div></div>
+                </div>
+                <div style="text-align:right">
+                  <span class="soft" style="font-size:0.75rem;font-weight:700">STREAK</span>
+                  <div class="display-2xl tabular-nums" id="quiz-score" style="color:#32DF89">0x</div>
+                </div>
+              </div>
+
+              <!-- Flash Card Area -->
+              <div id="quiz-card-box" style="margin:24px 0;padding:32px 20px;border-radius:24px;border:1px solid rgba(255,255,255,0.22);background:linear-gradient(155deg, rgba(255,255,255,0.08) 0%, rgba(16,28,20,0.58) 100%);min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:inset 0 1.5px 0 rgba(255,255,255,0.4)">
+                <div id="quiz-scenario-badge" style="font-size:0.75rem;font-weight:800;letter-spacing:0.04em;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,0.12);margin-bottom:14px;color:#E8FFF3">TRICKY RECYCLING DILEMMA</div>
+                <h2 id="quiz-question" style="margin:0;font-size:1.35rem;font-weight:800;line-height:1.35;max-width:28rem;color:#FFFFFF">Greasy pizza box with melted cheese residue</h2>
+                <div id="quiz-explanation" class="soft" style="margin-top:14px;font-size:0.9rem;max-width:28rem;line-height:1.4" hidden></div>
+              </div>
+
+              <!-- Binary Action Buttons -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="quiz-actions">
+                <button type="button" class="btn liquid-btn jiggle" id="quiz-btn-no" style="min-height:56px;border-color:rgba(255,77,148,0.5);color:#FFFFFF">
+                  <span style="color:#FF4D94;font-size:1.2rem;margin-right:6px">✕</span>
+                  <span>Trash / Special</span>
+                </button>
+                <button type="button" class="btn liquid-btn jiggle" id="quiz-btn-yes" style="min-height:56px;border-color:rgba(50,223,137,0.5);color:#FFFFFF">
+                  <span style="color:#32DF89;font-size:1.2rem;margin-right:6px">✓</span>
+                  <span>Recycle / Compost</span>
+                </button>
+              </div>
+
+              <div id="quiz-next-wrap" style="text-align:center;margin-top:16px" hidden>
+                <button type="button" class="btn liquid-btn-solid jiggle" id="quiz-btn-next" style="width:100%">Next Question →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-5 stack">
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+              <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:800">Why It Matters</h2>
+              <p class="soft" style="margin:0;font-size:0.88rem;line-height:1.5">
+                Up to 25% of recycling gets sent to landfill due to "wish-cycling"—putting non-recyclable items into curbside bins.
+              </p>
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span class="soft">Quiz Rank</span>
+                  <span class="display-2xl" id="quiz-rank-title" style="color:#32DF89;font-size:1.2rem">Apprentice</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1416,7 +1683,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.5/dist/teachablemachine-image.min.js" defer></script>
   <script>
     (() => {
-      const DEFAULT_MODEL_URL = "https://teachablemachine.withgoogle.com/models/fhAgG_wbs/";
+      const DEFAULT_MODEL_URL = "https://teachablemachine.withgoogle.com/models/BarAg_g9A/";
       let MODEL_URL = DEFAULT_MODEL_URL;
       let CONFIDENCE = 0.7;
       let DAILY_GOAL = 5;
@@ -1465,6 +1732,9 @@
       const keyOf = (n) => {
         const s = String(n || "").toLowerCase();
         if (s.includes("plast")) return "plastic";
+        if (s.includes("organ") || s.includes("leaf") || s.includes("bio") || s.includes("compost")) return "leaf";
+        if (s.includes("metal") || s.includes("can") || s.includes("tin") || s.includes("alu")) return "metal";
+        if (s.includes("paper") || s.includes("card")) return "paper";
         return ORDER.find((k) => s.includes(k)) || null;
       };
       const rankIdx = (pts) => RANKS.reduce((best, r, i) => (pts >= r[1] ? i : best), 0);
@@ -1478,7 +1748,7 @@
       // canvas (#lg-fg-canvas) inside <main> so glass bubbles follow
       // scrolling with zero compositor lag.
       // ================================================================
-      const MAX_PANELS = 42;
+      const MAX_PANELS = 64;
       const lgCanvas = $("lg-canvas");
       const fgCanvas = $("lg-fg-canvas");
       const topHeaderEl = $("top-header");
@@ -1592,11 +1862,18 @@
           vec2 vpCss = uv * uVpCss;
           vec3 col = sampleScene(vpCss, uVpCss, uTime, uAccent);
 
-          // Cursor-locked studio spotlight illuminating emerald green, rose pink & crisp white highlight
-          float spotDist = length(vpCss - uPointer);
+          // Cursor-locked studio spotlight with dynamic greenish-pink chromatic halo
+          vec2 spotOffset = vpCss - uPointer;
+          float spotDist = length(spotOffset);
           float spotCore = exp(-(spotDist * spotDist) / (185.0 * 185.0));
-          float spotRim = exp(-(spotDist * spotDist) / (330.0 * 330.0));
-          col += (vec3(0.196, 0.875, 0.537) * spotCore * 0.12 + vec3(1.000, 0.302, 0.580) * spotRim * 0.10 + vec3(1.0) * spotCore * 0.07) * uCursorActive;
+          float spotMid = exp(-(spotDist * spotDist) / (290.0 * 290.0));
+          float spotRim = exp(-(spotDist * spotDist) / (440.0 * 440.0));
+          float spotAng = atan(spotOffset.y, spotOffset.x);
+          vec3 greenTone = vec3(0.196, 0.875, 0.537);
+          vec3 pinkTone = vec3(1.000, 0.302, 0.580);
+          vec3 beamTone = mix(greenTone, pinkTone, sin(spotAng + uTime * 0.9) * 0.5 + 0.5);
+          vec3 spotColor = mix(beamTone, vec3(0.65, 0.98, 0.82), spotCore * 0.65);
+          col += (spotColor * (spotCore * 0.28 + spotMid * 0.16) + pinkTone * spotRim * 0.08) * uCursorActive;
 
           gl_FragColor = vec4(col, 1.0);
         }
@@ -1677,8 +1954,10 @@
           // Cursor spotlight sweeping glossy specular highlight across curved glass bevels
           vec3 ptrDir = normalize(vec3((uPointer - fragVpCss) / max(min(uVpCss.x, uVpCss.y) * 0.36, 1.0), 0.65));
           float ptrSpec = pow(max(dot(R, ptrDir), 0.0), mix(24.0, 7.0, roughness));
-          float ptrProx = exp(-length(fragVpCss - uPointer) / 175.0);
-          env += mix(vec3(0.196, 0.875, 0.537), vec3(1.000, 0.302, 0.580), 0.45) * ptrSpec * ptrProx * uCursorActive * 1.0;
+          float ptrProx = exp(-length(fragVpCss - uPointer) / 185.0);
+          vec2 pDiff = fragVpCss - uPointer;
+          vec3 gpSpec = mix(vec3(0.196, 0.875, 0.537), vec3(1.000, 0.302, 0.580), sin(atan(pDiff.y, pDiff.x) + uTime) * 0.45 + 0.5);
+          env += (gpSpec * 0.85 + vec3(1.0) * 0.35) * ptrSpec * ptrProx * uCursorActive * 1.25;
 
           return env;
         }
@@ -1859,12 +2138,15 @@
           float pressAmt = uCursorFx.y;
           vec2 ptrCss = uCursorFx.zw;
 
-          // Focused cursor spotlight cone centered on the pointer
-          float spotDist = length(fragCss - ptrCss);
+          // Focused cursor spotlight cone centered on the pointer with dynamic greenish-pink chromatic halo
+          vec2 spotOffset = fragCss - ptrCss;
+          float spotDist = length(spotOffset);
           float spotTight = exp(-(spotDist * spotDist) / (58.0 * 58.0));
-          float spotWide = exp(-(spotDist * spotDist) / (135.0 * 135.0));
-          vec3 spotCol = mix(vec3(0.196, 0.875, 0.537), vec3(1.000, 0.302, 0.580), 0.42);
-          float spotAlpha = (spotTight * 0.12 + spotWide * 0.065) * opacity;
+          float spotWide = exp(-(spotDist * spotDist) / (145.0 * 145.0));
+          float ang = atan(spotOffset.y, spotOffset.x);
+          vec3 spotCol = mix(vec3(0.196, 0.875, 0.537), vec3(1.000, 0.302, 0.580), sin(ang * 2.0 + uTime * 2.2) * 0.45 + 0.5);
+          spotCol = mix(spotCol, vec3(0.55, 1.0, 0.85), spotTight * 0.6);
+          float spotAlpha = (spotTight * 0.18 + spotWide * 0.09) * opacity;
 
           vec3 outCol = spotCol * spotAlpha;
           float outAlpha = spotAlpha;
@@ -1970,11 +2252,13 @@
           vec2 fragLocalCss = uv * uHeaderCss;
           vec2 fragVpCss = fragLocalCss + uHeaderOffset;
 
-          // Base frosted emerald-black glass bar with cursor spotlight sweep
+          // Base frosted emerald-black glass bar with greenish-pink spotlight sweep
           vec3 bg = sampleBlurredHeaderScene(fragVpCss, 5.0);
-          float spotDist = length(fragVpCss - uPointer);
-          float spotCore = exp(-(spotDist * spotDist) / (170.0 * 170.0));
-          bg += (vec3(0.196, 0.875, 0.537) * spotCore * 0.11 + vec3(1.000, 0.302, 0.580) * spotCore * 0.08 + vec3(1.0) * spotCore * 0.06) * uCursorActive;
+          vec2 spotOffset = fragVpCss - uPointer;
+          float spotDist = length(spotOffset);
+          float spotCore = exp(-(spotDist * spotDist) / (175.0 * 175.0));
+          vec3 gpSpot = mix(vec3(0.196, 0.875, 0.537), vec3(1.000, 0.302, 0.580), sin(atan(spotOffset.y, spotOffset.x) + uTime * 1.2) * 0.45 + 0.5);
+          bg += (gpSpot * 0.24 + vec3(1.0) * 0.08) * spotCore * uCursorActive;
 
           vec3 col = mix(bg, vec3(0.020, 0.035, 0.028), 0.52);
 
@@ -2688,7 +2972,7 @@
         toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
       }
 
-      function logMaterial(matKey) {
+      function logMaterial(matKey, evt) {
         const before = rankIdx(points);
         log.push({ n: matKey, t: Date.now() });
         points += 1;
@@ -2696,8 +2980,20 @@
         updateHeaderScore(true);
         const after = rankIdx(points);
         const label = MAT[matKey] ? MAT[matKey].name : matKey;
-        showToast(after > before ? "Rank up: " + RANKS[after][0] : "+1 point (" + label + ")");
-        if (navigator.vibrate) navigator.vibrate(after > before ? [60, 40, 60, 40, 120] : 40);
+        playSound("success");
+        if (evt && evt.clientX) {
+          showScorePopup("+1 pt", evt.clientX, evt.clientY);
+        } else {
+          showScorePopup("+1 pt", window.innerWidth / 2, window.innerHeight * 0.42);
+        }
+        if (after > before) {
+          playSound("level");
+          showToast("Rank up: " + RANKS[after][0] + "!");
+          triggerConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.35);
+        } else {
+          showToast("Logged " + label + " (+1 pt)");
+        }
+        if (navigator.vibrate) navigator.vibrate(after > before ? [60, 40, 60, 40, 120] : 35);
       }
 
       // Navigation
@@ -2705,8 +3001,9 @@
       function navigate(target) {
         page = target;
         if ("speechSynthesis" in window) speechSynthesis.cancel();
-        ["scan", "assistant", "log", "rewards", "about"].forEach((id) => {
+        ["scan", "games", "assistant", "log", "rewards", "about"].forEach((id) => {
           const sec = $("page-" + id);
+          if (!sec) return;
           const show = id === target;
           sec.hidden = !show;
           if (show) {
@@ -2727,6 +3024,7 @@
           const mat = currentSure ? MAT[keyOf(currentSure)] : null;
           setAccentMaterial(mat);
         }
+        if (target === "games") initGamesView();
         if (target === "assistant") updateAssistantScanStatus();
         if (target === "log") renderLog();
         if (target === "rewards") renderRewards();
@@ -3964,7 +4262,618 @@
         }
       });
 
+      // ================================================================
+      // Tactile Audio Synthesizer (Web Audio API, Zero dependencies)
+      // ================================================================
+      let audioCtx = null;
+      let soundEnabled = true;
+      try { soundEnabled = localStorage.getItem("ecobot-sound") !== "false"; } catch {}
+
+      function playSound(type) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) return;
+          if (!audioCtx) audioCtx = new AudioContext();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const t = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          if (type === "tap") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(880, t);
+            osc.frequency.exponentialRampToValueAtTime(440, t + 0.05);
+            gain.gain.setValueAtTime(0.06, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+            osc.start(t);
+            osc.stop(t + 0.05);
+          } else if (type === "success" || type === "correct") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(523.25, t);
+            osc.frequency.setValueAtTime(659.25, t + 0.07);
+            osc.frequency.setValueAtTime(783.99, t + 0.14);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+            osc.start(t);
+            osc.stop(t + 0.32);
+          } else if (type === "combo") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(1046.5, t);
+            osc.frequency.exponentialRampToValueAtTime(1567.98, t + 0.14);
+            gain.gain.setValueAtTime(0.14, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          } else if (type === "error" || type === "wrong") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(190, t);
+            osc.frequency.exponentialRampToValueAtTime(65, t + 0.18);
+            gain.gain.setValueAtTime(0.10, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+            osc.start(t);
+            osc.stop(t + 0.18);
+          } else if (type === "level") {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+              const o = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.type = "sine";
+              o.frequency.setValueAtTime(f, t + i * 0.06);
+              g.gain.setValueAtTime(0.12, t + i * 0.06);
+              g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.22);
+              o.start(t + i * 0.06);
+              o.stop(t + i * 0.06 + 0.22);
+            });
+          }
+        } catch {}
+      }
+
+      const soundBtn = $("btn-sound-toggle");
+      const iconOn = $("sound-icon-on");
+      const iconOff = $("sound-icon-off");
+      function updateSoundUI() {
+        if (iconOn && iconOff) {
+          iconOn.style.display = soundEnabled ? "block" : "none";
+          iconOff.style.display = soundEnabled ? "none" : "block";
+        }
+      }
+      updateSoundUI();
+      if (soundBtn) {
+        soundBtn.addEventListener("click", () => {
+          soundEnabled = !soundEnabled;
+          try { localStorage.setItem("ecobot-sound", String(soundEnabled)); } catch {}
+          updateSoundUI();
+          if (soundEnabled) playSound("success");
+          showToast(soundEnabled ? "Sound Effects ON" : "Sound Muted");
+        });
+      }
+
+      // Global tactile click sound & vibration for all buttons
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button, .btn, .nav-link, .liquid-btn, .jiggle");
+        if (btn && btn.id !== "btn-sound-toggle") {
+          playSound("tap");
+          if (navigator.vibrate) navigator.vibrate(8);
+        }
+      }, { passive: true });
+
+      // Floating Score Popups & Confetti Burst
+      function showScorePopup(text, clientX, clientY, isBonus = false) {
+        const el = document.createElement("div");
+        el.className = "floating-score-popup" + (isBonus ? " bonus" : "");
+        el.textContent = text;
+        const x = clientX || (window.innerWidth / 2);
+        const y = clientY || (window.innerHeight * 0.42);
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1050);
+      }
+
+      function triggerConfettiBurst(originX, originY) {
+        if (reducedMotion()) return;
+        const count = 28;
+        const ox = originX || (window.innerWidth / 2);
+        const oy = originY || (window.innerHeight * 0.35);
+        for (let i = 0; i < count; i++) {
+          const p = document.createElement("div");
+          p.className = "glass-confetti-particle";
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 50 + Math.random() * 120;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 24;
+          const isPink = i % 2 === 0;
+          p.style.setProperty("--tx", `${tx}px`);
+          p.style.setProperty("--ty", `${ty}px`);
+          p.style.left = `${ox}px`;
+          p.style.top = `${oy}px`;
+          p.style.background = isPink ? "rgba(255, 77, 148, 0.9)" : "rgba(50, 223, 137, 0.9)";
+          p.style.boxShadow = `0 0 10px ${isPink ? "rgba(255, 77, 148, 0.6)" : "rgba(50, 223, 137, 0.6)"}`;
+          document.body.appendChild(p);
+          setTimeout(() => p.remove(), 850);
+        }
+      }
+
+      // Scanner Sample Items Simulator
+      function simulateSampleItem(type) {
+        stopStream();
+        const mat = MAT[type];
+        if (!mat) return;
+        const c = document.createElement("canvas");
+        c.width = 480;
+        c.height = 480;
+        const ctx = c.getContext("2d");
+        const grad = ctx.createRadialGradient(240, 240, 30, 240, 240, 240);
+        grad.addColorStop(0, "#0E1A14");
+        grad.addColorStop(1, "#020704");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 480, 480);
+
+        ctx.strokeStyle = "rgba(50, 223, 137, 0.12)";
+        ctx.lineWidth = 1;
+        for (let i = 40; i < 480; i += 40) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 480); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(480, i); ctx.stroke();
+        }
+
+        ctx.font = "110px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const icon = type === "paper" ? "📦" : type === "plastic" ? "🧴" : type === "leaf" ? "🍂" : "🥫";
+        ctx.fillText(icon, 240, 210);
+
+        ctx.font = "bold 28px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(mat.name, 240, 305);
+
+        ctx.font = "16px 'DM Sans', sans-serif";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.fillText("Simulated Test Item", 240, 345);
+
+        const dataUrl = c.toDataURL("image/jpeg", 0.9);
+        clearPhoto(false);
+        photoObjectUrl = dataUrl;
+        shot.src = dataUrl;
+        shot.hidden = false;
+        scanFrame.classList.add("has-media");
+        overlay.hidden = true;
+        scrim.hidden = false;
+        btnClearPhoto.hidden = false;
+        btnTorch.hidden = true;
+        btnFlip.hidden = true;
+        zoomBox.hidden = true;
+        btnPause.disabled = true;
+
+        const simPreds = ORDER.map((k) => ({
+          className: k,
+          probability: k === type ? 0.95 : (0.05 / 3)
+        }));
+        paintPredictions(simPreds);
+        playSound("success");
+        showScorePopup("Target Locked: " + mat.name, window.innerWidth / 2, window.innerHeight * 0.42);
+        showToast("Classified: " + mat.name + " (95% match)");
+      }
+
+      document.querySelectorAll(".sample-sim-btn").forEach((btn) => {
+        btn.addEventListener("click", () => simulateSampleItem(btn.dataset.sample));
+      });
+
+      // ================================================================
+      // MINIGAMES ARCADE: SPEED SORTER & RECYCLE RUSH
+      // ================================================================
+      const SPEED_ITEMS = [
+        { name: "Flattened Cardboard Box", cat: "paper", icon: "📦", tip: "Paper Recycling" },
+        { name: "Clean Newspaper", cat: "paper", icon: "📰", tip: "Paper Recycling" },
+        { name: "Office Paper Documents", cat: "paper", icon: "📄", tip: "Paper Recycling" },
+        { name: "Cereal Carton Box", cat: "paper", icon: "🥣", tip: "Paper Recycling" },
+        { name: "Plastic Water Bottle", cat: "plastic", icon: "🧴", tip: "Plastic Recycling" },
+        { name: "Shampoo Bottle", cat: "plastic", icon: "🧼", tip: "Plastic Recycling" },
+        { name: "Rinsed Milk Jug", cat: "plastic", icon: "🥛", tip: "Plastic Recycling" },
+        { name: "Plastic Food Tub", cat: "plastic", icon: "🥡", tip: "Plastic Recycling" },
+        { name: "Fresh Grass Clippings", cat: "leaf", icon: "🌱", tip: "Compost / Green Waste" },
+        { name: "Dry Autumn Leaves", cat: "leaf", icon: "🍂", tip: "Compost / Green Waste" },
+        { name: "Banana Peel & Fruit Scraps", cat: "leaf", icon: "🍌", tip: "Compost / Green Waste" },
+        { name: "Garden Twigs & Prunings", cat: "leaf", icon: "🌿", tip: "Compost / Green Waste" },
+        { name: "Aluminum Soda Can", cat: "metal", icon: "🥤", tip: "Metal Recycling" },
+        { name: "Rinsed Soup Tin Can", cat: "metal", icon: "🥫", tip: "Metal Recycling" },
+        { name: "Clean Balled Foil", cat: "metal", icon: "✨", tip: "Metal Recycling" },
+        { name: "Metal Jar Lid", cat: "metal", icon: "🫙", tip: "Metal Recycling" }
+      ];
+
+      const TRIVIA_ITEMS = [
+        {
+          q: "Greasy pizza box with melted cheese residue",
+          isRecyclable: false,
+          cat: "General Trash or Compost",
+          reason: "Food oils saturate paper pulp and ruin recycling batches. Tear off clean lid to recycle; trash greasy bottom."
+        },
+        {
+          q: "Rinsed aluminum drink soda can",
+          isRecyclable: true,
+          cat: "Metal Recycling",
+          reason: "Aluminum is endlessly recyclable with 95% less energy than mining raw bauxite!"
+        },
+        {
+          q: "Plastic water bottle with plastic cap screwed on",
+          isRecyclable: true,
+          cat: "Plastic Recycling",
+          reason: "Keep caps on! Modern sorting facilities grind them together and separate caps by water floatation."
+        },
+        {
+          q: "Styrofoam takeaway cup or packing peanuts",
+          isRecyclable: false,
+          cat: "General Trash",
+          reason: "Expanded polystyrene (#6) breaks into micro-plastic beads and is almost never accepted curbside."
+        },
+        {
+          q: "Clean aluminum foil balled to fist size",
+          isRecyclable: true,
+          cat: "Metal Recycling",
+          reason: "Balling foil to 2-3 inches prevents small scraps from slipping through optical sorting screens."
+        },
+        {
+          q: "Broken drinking glass tumbler or window pane",
+          isRecyclable: false,
+          cat: "General Trash",
+          reason: "Treated tableware glass has a different melting temperature than bottle glass and contaminates cullet."
+        },
+        {
+          q: "Soft plastic grocery shopping bags",
+          isRecyclable: false,
+          cat: "Supermarket Drop-off Only",
+          reason: "Flimsy thin film tangles around revolving conveyor shafts. Use supermarket return drop-offs instead."
+        },
+        {
+          q: "Dry fallen leaves and raw garden plant clippings",
+          isRecyclable: true,
+          cat: "Compost / Green Waste",
+          reason: "Rich carbon and nitrogen biomass that composts into nutrient-dense organic fertilizer."
+        },
+        {
+          q: "Household alkaline AA/AAA batteries",
+          isRecyclable: false,
+          cat: "Hazardous / E-Waste Depot Only",
+          reason: "Batteries can short-circuit and ignite truck compaction fires. Drop off at designated battery bins."
+        },
+        {
+          q: "Flattened cardboard shipping carton box",
+          isRecyclable: true,
+          cat: "Paper Recycling",
+          reason: "Corrugated cardboard is among the most sought-after recycled fibers in the world."
+        }
+      ];
+
+      // Game 1: Speed Sorter Logic
+      let speedActive = false;
+      let speedScore = 0;
+      let speedStreak = 0;
+      let speedBestStreak = 0;
+      let speedLives = 3;
+      let speedTimeLeft = 30;
+      let speedTimerInterval = null;
+      let speedCurrentItem = null;
+      let speedItemProgress = 100;
+      let speedItemTimer = null;
+      let speedHighScore = 0;
+      let speedTotalPoints = 0;
+      try {
+        speedHighScore = parseInt(localStorage.getItem("ecobot-speed-highscore") || "0", 10) || 0;
+        speedBestStreak = parseInt(localStorage.getItem("ecobot-speed-streak") || "0", 10) || 0;
+        speedTotalPoints = parseInt(localStorage.getItem("ecobot-speed-total") || "0", 10) || 0;
+      } catch {}
+
+      function updateSpeedStatsUI() {
+        if ($("speed-high-score")) $("speed-high-score").textContent = speedHighScore.toLocaleString();
+        if ($("speed-best-streak")) $("speed-best-streak").textContent = speedBestStreak.toLocaleString() + "x";
+        if ($("speed-total-points")) $("speed-total-points").textContent = speedTotalPoints.toLocaleString() + " pts";
+      }
+
+      function spawnSpeedItem() {
+        if (!speedActive) return;
+        const item = SPEED_ITEMS[Math.floor(Math.random() * SPEED_ITEMS.length)];
+        speedCurrentItem = item;
+        $("speed-item-icon").textContent = item.icon;
+        $("speed-item-name").textContent = item.name;
+        $("speed-item-hint").textContent = item.tip;
+
+        clearInterval(speedItemTimer);
+        speedItemProgress = 100;
+        $("speed-item-bar").style.width = "100%";
+        const stepMs = 30;
+        const totalDuration = Math.max(1400, 2600 - Math.min(speedScore * 10, 1100));
+        const stepDec = (stepMs / totalDuration) * 100;
+
+        speedItemTimer = setInterval(() => {
+          if (!speedActive) { clearInterval(speedItemTimer); return; }
+          speedItemProgress -= stepDec;
+          if (speedItemProgress <= 0) {
+            clearInterval(speedItemTimer);
+            handleSpeedMiss("Time expired for this item!");
+          } else {
+            $("speed-item-bar").style.width = `${Math.max(0, speedItemProgress)}%`;
+          }
+        }, stepMs);
+      }
+
+      function handleSpeedSort(selectedBin, btnEl) {
+        if (!speedActive || !speedCurrentItem) return;
+        clearInterval(speedItemTimer);
+        const correct = selectedBin === speedCurrentItem.cat;
+        if (correct) {
+          speedStreak++;
+          if (speedStreak > speedBestStreak) {
+            speedBestStreak = speedStreak;
+            try { localStorage.setItem("ecobot-speed-streak", String(speedBestStreak)); } catch {}
+          }
+          const multiplier = Math.min(5, 1 + Math.floor(speedStreak / 3));
+          const earned = 10 * multiplier;
+          speedScore += earned;
+          $("speed-score").textContent = speedScore;
+          $("speed-combo-badge").textContent = `Combo x${multiplier} 🔥`;
+          $("speed-feedback").textContent = `Correct! +${earned} pts (${speedCurrentItem.name})`;
+          $("speed-feedback").style.color = "#32DF89";
+
+          if (btnEl) jiggleEl(btnEl, 1.35, 1);
+          jiggleEl($("speed-item-box"), 1.25, -1);
+          playSound(multiplier > 1 ? "combo" : "correct");
+
+          const rect = btnEl ? btnEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0 };
+          showScorePopup(`+${earned} (x${multiplier})`, rect.left + rect.width / 2, rect.top, multiplier > 1);
+          if (navigator.vibrate) navigator.vibrate(25);
+
+          setTimeout(spawnSpeedItem, 200);
+        } else {
+          handleSpeedMiss(`Wrong bin! ${speedCurrentItem.name} goes in ${MAT[speedCurrentItem.cat].name}`);
+        }
+      }
+
+      function handleSpeedMiss(msg) {
+        speedStreak = 0;
+        speedLives--;
+        $("speed-combo-badge").textContent = "Combo reset";
+        $("speed-feedback").textContent = msg;
+        $("speed-feedback").style.color = "#FF4D94";
+        playSound("wrong");
+        jiggleEl($("speed-game-card"), 1.45, -1);
+        if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+
+        const hearts = $("speed-lives").querySelectorAll(".speed-heart");
+        hearts.forEach((h, i) => {
+          h.style.opacity = i < speedLives ? "1" : "0.2";
+        });
+
+        if (speedLives <= 0) {
+          endSpeedGame("Out of lives!");
+        } else {
+          setTimeout(spawnSpeedItem, 350);
+        }
+      }
+
+      function startSpeedGame() {
+        speedActive = true;
+        speedScore = 0;
+        speedStreak = 0;
+        speedLives = 3;
+        speedTimeLeft = 30;
+        $("speed-score").textContent = "0";
+        $("speed-combo-badge").textContent = "Combo x1";
+        $("speed-timer").textContent = "30s";
+        $("speed-feedback").textContent = "Tap the matching bin!";
+        $("speed-feedback").style.color = "";
+        $("speed-start-btn").textContent = "Restart";
+
+        const hearts = $("speed-lives").querySelectorAll(".speed-heart");
+        hearts.forEach((h) => { h.style.opacity = "1"; });
+
+        clearInterval(speedTimerInterval);
+        speedTimerInterval = setInterval(() => {
+          speedTimeLeft--;
+          $("speed-timer").textContent = `${speedTimeLeft}s`;
+          if (speedTimeLeft <= 5) {
+            $("speed-timer").style.color = "#FF4D94";
+          } else {
+            $("speed-timer").style.color = "#FFFFFF";
+          }
+          if (speedTimeLeft <= 0) {
+            endSpeedGame("Time's up!");
+          }
+        }, 1000);
+
+        spawnSpeedItem();
+        playSound("tap");
+      }
+
+      function endSpeedGame(reason) {
+        speedActive = false;
+        clearInterval(speedTimerInterval);
+        clearInterval(speedItemTimer);
+        $("speed-item-bar").style.width = "0%";
+        $("speed-start-btn").textContent = "Play Again";
+
+        const pointsAwarded = Math.max(1, Math.round(speedScore / 25));
+        points += pointsAwarded;
+        speedTotalPoints += pointsAwarded;
+        if (speedScore > speedHighScore) {
+          speedHighScore = speedScore;
+          try { localStorage.setItem("ecobot-speed-highscore", String(speedHighScore)); } catch {}
+          triggerConfettiBurst(window.innerWidth / 2, window.innerHeight * 0.35);
+        }
+        try { localStorage.setItem("ecobot-speed-total", String(speedTotalPoints)); } catch {}
+        saveStorage();
+        updateHeaderScore(true);
+        updateSpeedStatsUI();
+
+        $("speed-feedback").textContent = `Game Over (${reason})! Scored ${speedScore} pts (+${pointsAwarded} Eco Bot pts banked!)`;
+        $("speed-feedback").style.color = "#FFFFFF";
+        showToast(`Arcade reward: +${pointsAwarded} points banked!`);
+        playSound("level");
+      }
+
+      $("speed-start-btn").addEventListener("click", () => {
+        startSpeedGame();
+      });
+
+      document.querySelectorAll(".speed-bin-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          handleSpeedSort(btn.dataset.bin, btn);
+        });
+      });
+
+      // Drag & drop on speed item box
+      const itemBox = $("speed-item-box");
+      if (itemBox) {
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        itemBox.addEventListener("pointerdown", (e) => {
+          if (!speedActive) return;
+          isDragging = true;
+          itemBox.setPointerCapture(e.pointerId);
+          startX = e.clientX;
+          startY = e.clientY;
+          itemBox.style.cursor = "grabbing";
+        });
+        itemBox.addEventListener("pointermove", (e) => {
+          if (!isDragging) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+          itemBox.style.transform = `translate(${dx}px, ${dy}px) rotate(${dx * 0.08}deg)`;
+        });
+        const onDragEnd = (e) => {
+          if (!isDragging) return;
+          isDragging = false;
+          const dy = e.clientY - startY;
+          const dx = e.clientX - startX;
+          itemBox.style.transform = "";
+          itemBox.style.cursor = "grab";
+          if (dy > 38) {
+            if (dx < -25) {
+              handleSpeedSort(dy > 110 ? "leaf" : "paper", document.querySelector(`[data-bin="${dy > 110 ? 'leaf' : 'paper'}"]`));
+            } else {
+              handleSpeedSort(dy > 110 ? "metal" : "plastic", document.querySelector(`[data-bin="${dy > 110 ? 'metal' : 'plastic'}"]`));
+            }
+          }
+        };
+        itemBox.addEventListener("pointerup", onDragEnd);
+        itemBox.addEventListener("pointercancel", onDragEnd);
+      }
+
+      // Keyboard shortcuts 1, 2, 3, 4 for Speed Sorter
+      window.addEventListener("keydown", (e) => {
+        if (!speedActive || page !== "games" || $("game-view-speed").hidden) return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (e.key === "1") handleSpeedSort("paper", document.querySelector('[data-bin="paper"]'));
+        else if (e.key === "2") handleSpeedSort("plastic", document.querySelector('[data-bin="plastic"]'));
+        else if (e.key === "3") handleSpeedSort("leaf", document.querySelector('[data-bin="leaf"]'));
+        else if (e.key === "4") handleSpeedSort("metal", document.querySelector('[data-bin="metal"]'));
+      });
+
+      // Game 2: Recycle Rush Trivia Logic
+      let quizIndex = 0;
+      let quizStreak = 0;
+      let quizPointsEarned = 0;
+      let quizAnswered = false;
+
+      function renderQuizCard() {
+        const item = TRIVIA_ITEMS[quizIndex % TRIVIA_ITEMS.length];
+        quizAnswered = false;
+        $("quiz-progress-text").textContent = `Question ${(quizIndex % TRIVIA_ITEMS.length) + 1} / ${TRIVIA_ITEMS.length}`;
+        $("quiz-progress-bar").style.width = `${(((quizIndex % TRIVIA_ITEMS.length) + 1) / TRIVIA_ITEMS.length) * 100}%`;
+        $("quiz-score").textContent = `${quizStreak}x`;
+        $("quiz-question").textContent = item.q;
+        $("quiz-explanation").hidden = true;
+        $("quiz-explanation").textContent = "";
+        $("quiz-actions").hidden = false;
+        $("quiz-next-wrap").hidden = true;
+        $("quiz-card-box").style.borderColor = "rgba(255, 255, 255, 0.22)";
+        $("quiz-scenario-badge").textContent = "TRICKY RECYCLING DILEMMA";
+        $("quiz-scenario-badge").style.color = "#E8FFF3";
+        jiggleEl($("quiz-card-box"), 0.55);
+      }
+
+      function handleQuizAnswer(userSaidRecyclable) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        const item = TRIVIA_ITEMS[quizIndex % TRIVIA_ITEMS.length];
+        const isCorrect = userSaidRecyclable === item.isRecyclable;
+
+        $("quiz-actions").hidden = true;
+        $("quiz-next-wrap").hidden = false;
+        $("quiz-explanation").hidden = false;
+
+        if (isCorrect) {
+          quizStreak++;
+          const pts = 2 * Math.min(3, quizStreak);
+          quizPointsEarned += pts;
+          points += pts;
+          saveStorage();
+          updateHeaderScore(true);
+          $("quiz-score").textContent = `${quizStreak}x`;
+          $("quiz-card-box").style.borderColor = "#32DF89";
+          $("quiz-scenario-badge").textContent = "CORRECT! +" + pts + " PTS";
+          $("quiz-scenario-badge").style.color = "#32DF89";
+          $("quiz-explanation").innerHTML = `<strong style="color:#32DF89">Correct: ${item.cat}</strong> — ${item.reason}`;
+          playSound("success");
+          showScorePopup(`+${pts} pts`, window.innerWidth / 2, window.innerHeight * 0.45);
+          if (navigator.vibrate) navigator.vibrate(25);
+        } else {
+          quizStreak = 0;
+          $("quiz-score").textContent = "0x";
+          $("quiz-card-box").style.borderColor = "#FF4D94";
+          $("quiz-scenario-badge").textContent = "INCORRECT";
+          $("quiz-scenario-badge").style.color = "#FF4D94";
+          $("quiz-explanation").innerHTML = `<strong style="color:#FF4D94">Belongs in ${item.cat}</strong> — ${item.reason}`;
+          playSound("wrong");
+          if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+        }
+
+        let rank = "Apprentice";
+        if (quizStreak >= 7) rank = "Master Sorter 🌟";
+        else if (quizStreak >= 4) rank = "Eco Specialist 🌿";
+        else if (quizStreak >= 2) rank = "Skilled Classifier";
+        $("quiz-rank-title").textContent = rank;
+      }
+
+      $("quiz-btn-yes").addEventListener("click", () => handleQuizAnswer(true));
+      $("quiz-btn-no").addEventListener("click", () => handleQuizAnswer(false));
+      $("quiz-btn-next").addEventListener("click", () => {
+        quizIndex++;
+        renderQuizCard();
+        playSound("tap");
+      });
+
+      // Game Tabs Switcher
+      function initGamesView() {
+        updateSpeedStatsUI();
+        if (!$("game-view-quiz").hidden) {
+          renderQuizCard();
+        }
+      }
+
+      $("tab-btn-speed").addEventListener("click", () => {
+        $("tab-btn-speed").className = "btn-sm liquid-btn-solid jiggle";
+        $("tab-btn-quiz").className = "btn-sm liquid-btn jiggle";
+        $("game-view-speed").hidden = false;
+        $("game-view-quiz").hidden = true;
+        playSound("tap");
+      });
+
+      $("tab-btn-quiz").addEventListener("click", () => {
+        $("tab-btn-quiz").className = "btn-sm liquid-btn-solid jiggle";
+        $("tab-btn-speed").className = "btn-sm liquid-btn jiggle";
+        $("game-view-speed").hidden = true;
+        $("game-view-quiz").hidden = false;
+        renderQuizCard();
+        playSound("tap");
+      });
+
       updateHeaderScore(false);
+      updateSpeedStatsUI();
     })();
   </script>
 </body>

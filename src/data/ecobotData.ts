@@ -6,7 +6,7 @@ import type {
   RewardTier,
 } from '../types/ecobot';
 
-export const MODEL_URL = 'https://teachablemachine.withgoogle.com/models/fhAgG_wbs/';
+export const MODEL_URL = 'https://teachablemachine.withgoogle.com/models/BarAg_g9A/';
 export const CONFIDENCE_THRESHOLD = 0.7;
 export const DAILY_GOAL = 5;
 
@@ -98,6 +98,9 @@ export const MATERIAL_ORDER: MaterialKey[] = ['paper', 'plastic', 'leaf', 'metal
 export function getMaterialKey(className: string): MaterialKey | null {
   const normalized = className.toLowerCase();
   if (normalized.includes('plast')) return 'plastic';
+  if (normalized.includes('organ') || normalized.includes('leaf') || normalized.includes('bio') || normalized.includes('compost')) return 'leaf';
+  if (normalized.includes('metal') || normalized.includes('can') || normalized.includes('tin') || normalized.includes('alu')) return 'metal';
+  if (normalized.includes('paper') || normalized.includes('card')) return 'paper';
   return MATERIAL_ORDER.find((key) => normalized.includes(key)) ?? null;
 }
 
