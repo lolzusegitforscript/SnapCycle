@@ -1444,6 +1444,108 @@
     @media (prefers-reduced-motion: reduce) {
       .fill, .toast, .floating-score-popup, .glass-confetti-particle { transition: none !important; animation: none !important; }
     }
+  
+    /* ===== App-style layout: compact top bar, floating glass tab dock, rounder card stack ===== */
+    .top-header, html.webgl-glass .top-header { border-bottom: 0; background: rgba(8, 8, 10, 0.26); }
+    .header-inner { max-width: 64rem; padding: max(10px, env(safe-area-inset-top)) 16px 10px; flex-wrap: nowrap; justify-content: space-between; }
+    .main-wrap { max-width: 64rem; padding: 16px 16px calc(120px + env(safe-area-inset-bottom)); }
+    @media (min-width: 768px) {
+      .header-inner { padding: 12px 24px; }
+      .main-wrap { padding: 24px 24px calc(128px + env(safe-area-inset-bottom)); }
+    }
+    .grid-12 { gap: 16px; }
+    .stack-lg { gap: 20px; }
+    .stack { gap: 14px; }
+    .card { padding: 22px; }
+    .liquid-glass { border-radius: 34px; }
+    .liquid-glass.frame-overlay { border-radius: 40px; }
+    .liquid-glass.zoom-box { border-radius: 22px; }
+    .liquid-glass, html.webgl-glass .liquid-glass {
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+        inset 1px 0 0 rgba(255, 255, 255, 0.10),
+        inset -1px 0 0 rgba(255, 255, 255, 0.10),
+        inset 0 0 28px rgba(255, 255, 255, 0.045),
+        0 24px 48px -18px rgba(0, 0, 0, 0.7),
+        0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    html:not(.webgl-glass) .liquid-glass {
+      -webkit-backdrop-filter: blur(30px) saturate(190%) brightness(1.06);
+      backdrop-filter: blur(30px) saturate(190%) brightness(1.06);
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .page-title { font-size: clamp(1.9rem, 6vw, 2.6rem); letter-spacing: -0.035em; }
+
+    .tab-dock {
+      position: fixed;
+      z-index: 60;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(calc(100% - 24px), 620px);
+    }
+    html .tab-dock .nav-slider-track {
+      order: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0;
+      padding: 6px;
+      border-radius: 36px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%) brightness(1.06);
+      backdrop-filter: blur(32px) saturate(200%) brightness(1.06);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        inset 0 0 24px rgba(255, 255, 255, 0.06),
+        0 20px 44px -10px rgba(0, 0, 0, 0.7),
+        0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+    html .tab-dock .nav-slider-thumb {
+      top: 6px;
+      height: calc(100% - 12px);
+      border-radius: 30px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.10) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      -webkit-backdrop-filter: blur(10px) saturate(170%);
+      backdrop-filter: blur(10px) saturate(170%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+        0 8px 16px -6px rgba(0, 0, 0, 0.55);
+    }
+    .tab-dock .nav-link {
+      flex-direction: column;
+      gap: 3px;
+      min-height: 54px;
+      padding: 8px 0 7px;
+      font-size: 0.64rem;
+      letter-spacing: 0.01em;
+      border-radius: 30px;
+    }
+    .tab-dock .nav-link svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  
+    /* ===== Recycle centers page ===== */
+    a.liquid-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; color: inherit; }
+    .rc-chip { display: inline-block; padding: 5px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); }
+    .rc-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em; color: #000; background: #fff; }
+    .rc-row { display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .rc-row:first-child { border-top: 0; padding-top: 0; }
+    .rc-row h3 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+    .rc-row p, .rc-note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.68); }
+    .rc-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; line-height: 1.5; color: rgba(255,255,255,0.82); }
   </style>
 </head>
 <body>
@@ -1462,15 +1564,6 @@
           </button>
         </div>
 
-        <nav class="nav-slider-track" id="nav-slider-track" aria-label="Primary">
-          <div class="nav-slider-thumb" id="nav-slider-thumb" aria-hidden="true"></div>
-          <button type="button" class="nav-link" data-nav="scan" aria-current="page">Scan</button>
-          <button type="button" class="nav-link" data-nav="games">Games</button>
-          <button type="button" class="nav-link" data-nav="assistant">AI Agent</button>
-          <button type="button" class="nav-link" data-nav="log">Log</button>
-          <button type="button" class="nav-link" data-nav="rewards">Rewards</button>
-          <button type="button" class="nav-link" data-nav="about">About</button>
-        </nav>
 
         <div style="display:flex;align-items:center;gap:8px">
           <button type="button" class="btn-xs liquid-btn jiggle" id="btn-sound-toggle" aria-label="Toggle Sound Effects" title="Toggle Sound Effects">
@@ -1493,7 +1586,7 @@
             <video id="video" autoplay muted playsinline hidden></video>
             <img id="shot" alt="Uploaded item for sorting" hidden />
 
-            <div class="liquid-glass frame-overlay" id="frame-overlay" data-lg-config='{"blurAmount":0.16,"refraction":0.94,"chromAberration":0.09,"cornerRadius":32}'>
+            <div class="liquid-glass frame-overlay" id="frame-overlay" data-lg-config='{"blurAmount":0.2,"refraction":1.2,"chromAberration":0.09,"cornerRadius":40}'>
               <div class="viewfinder-logo-box jiggle" aria-hidden="true">
                 <img src="/assets/aistudio/Gemini_Generated_Image_77sdcn77sdcn77sd_74b56bdb.jpeg" alt="SnapCycle Logo" class="viewfinder-logo" />
               </div>
@@ -1534,7 +1627,7 @@
             </div>
           </div>
 
-          <div class="liquid-glass zoom-box physics-card" id="zoom-box" hidden data-lg-config='{"blurAmount":0.22,"refraction":0.7,"chromAberration":0.05,"cornerRadius":18}'>
+          <div class="liquid-glass zoom-box physics-card" id="zoom-box" hidden data-lg-config='{"blurAmount":0.28,"refraction":0.98,"chromAberration":0.05,"cornerRadius":22}'>
             <label for="zoom-range" style="font-size:0.75rem;font-weight:700">Zoom</label>
             <input type="range" id="zoom-range" />
             <span id="zoom-val" class="tabular-nums" style="width:2.6rem;text-align:right;font-size:0.75rem;font-weight:700">1.0×</span>
@@ -1550,7 +1643,7 @@
         </div>
 
         <div class="col-6 stack">
-          <div class="liquid-glass card physics-card" id="scan-readout-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+          <div class="liquid-glass card physics-card" id="scan-readout-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
             <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px">
               <span class="soft" id="scan-status" style="font-size:0.75rem;font-weight:700">Waiting for input</span>
               <span class="tabular-nums muted" id="scan-match" style="font-size:0.875rem;font-weight:700" hidden>0% match</span>
@@ -1586,7 +1679,7 @@
             </div>
           </div>
 
-          <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+          <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
               <h2 style="margin:0;font-size:0.875rem;font-weight:700">Model confidence</h2>
               <span class="soft" id="threshold-badge" style="font-size:0.75rem">70% threshold</span>
@@ -1616,7 +1709,7 @@
         <!-- GAME 1: SPEED SORTER -->
         <div id="game-view-speed" class="grid-12">
           <div class="col-7 stack">
-            <div class="liquid-glass card physics-card" id="speed-game-card" data-lg-config='{"blurAmount":0.16,"refraction":0.78,"chromAberration":0.04,"cornerRadius":28}'>
+            <div class="liquid-glass card physics-card" id="speed-game-card" data-lg-config='{"blurAmount":0.2,"refraction":1.09,"chromAberration":0.04,"cornerRadius":36}'>
               <div class="arcade-hud">
                 <div style="display:flex;align-items:baseline;gap:10px">
                   <span class="soft" style="font-size:0.82rem;font-weight:600">Score</span>
@@ -1688,7 +1781,7 @@
           </div>
 
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.16,"refraction":0.72,"chromAberration":0.04,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.2,"refraction":1.01,"chromAberration":0.04,"cornerRadius":34}'>
               <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:700">Speed Sorter Records</h2>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
                 <span class="soft">Best score</span>
@@ -1714,7 +1807,7 @@
         <!-- GAME 2: RECYCLE RUSH QUIZ -->
         <div id="game-view-quiz" class="grid-12" hidden>
           <div class="col-7 stack">
-            <div class="liquid-glass card physics-card" id="quiz-game-card" data-lg-config='{"blurAmount":0.16,"refraction":0.78,"chromAberration":0.04,"cornerRadius":28}'>
+            <div class="liquid-glass card physics-card" id="quiz-game-card" data-lg-config='{"blurAmount":0.2,"refraction":1.09,"chromAberration":0.04,"cornerRadius":36}'>
               <div class="arcade-hud arcade-hud-border">
                 <div>
                   <span class="soft tabular-nums" id="quiz-progress-text" style="font-size:0.82rem;font-weight:600">Round 1 / 10</span>
@@ -1778,7 +1871,7 @@
           </div>
 
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.16,"refraction":0.72,"chromAberration":0.04,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.2,"refraction":1.01,"chromAberration":0.04,"cornerRadius":34}'>
               <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:700">Recycle Rush Records</h2>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
                 <span class="soft">Current rank</span>
@@ -1804,7 +1897,7 @@
         <!-- GAME 3: MATERIAL MATCH -->
         <div id="game-view-match" class="grid-12" hidden>
           <div class="col-7 stack">
-            <div class="liquid-glass card physics-card" id="match-game-card" data-lg-config='{"blurAmount":0.16,"refraction":0.78,"chromAberration":0.04,"cornerRadius":28}'>
+            <div class="liquid-glass card physics-card" id="match-game-card" data-lg-config='{"blurAmount":0.2,"refraction":1.09,"chromAberration":0.04,"cornerRadius":36}'>
               <div class="arcade-hud arcade-hud-border">
                 <div style="display:flex;align-items:baseline;gap:14px">
                   <div>
@@ -1852,7 +1945,7 @@
           </div>
 
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.16,"refraction":0.72,"chromAberration":0.04,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.2,"refraction":1.01,"chromAberration":0.04,"cornerRadius":34}'>
               <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:700">Material Match Records</h2>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
                 <span class="soft">Fewest moves</span>
@@ -1878,7 +1971,7 @@
         <!-- GAME 4: RESIN & RULE DECODER -->
         <div id="game-view-decoder" class="grid-12" hidden>
           <div class="col-7 stack">
-            <div class="liquid-glass card physics-card" id="decoder-game-card" data-lg-config='{"blurAmount":0.16,"refraction":0.78,"chromAberration":0.04,"cornerRadius":28}'>
+            <div class="liquid-glass card physics-card" id="decoder-game-card" data-lg-config='{"blurAmount":0.2,"refraction":1.09,"chromAberration":0.04,"cornerRadius":36}'>
               <div class="arcade-hud arcade-hud-border">
                 <div>
                   <span class="soft tabular-nums" id="decoder-progress-text" style="font-size:0.82rem;font-weight:600">Case 1 / 8</span>
@@ -1933,7 +2026,7 @@
           </div>
 
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.16,"refraction":0.72,"chromAberration":0.04,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.2,"refraction":1.01,"chromAberration":0.04,"cornerRadius":34}'>
               <h2 style="margin:0 0 12px;font-size:1.1rem;font-weight:700">Resin Decoder Records</h2>
               <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)">
                 <span class="soft">Best accuracy</span>
@@ -1966,7 +2059,7 @@
 
         <div class="grid-12">
           <div class="col-7">
-            <div class="liquid-glass card physics-card" id="ai-chat-card" data-lg-config='{"blurAmount":0.24,"refraction":0.7,"chromAberration":0.05,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" id="ai-chat-card" data-lg-config='{"blurAmount":0.3,"refraction":0.98,"chromAberration":0.05,"cornerRadius":34}'>
               <div class="assistant-header">
                 <div class="agent-header-lockup">
                   <div class="agent-logo-frame" aria-hidden="true">
@@ -2094,7 +2187,7 @@
           </div>
 
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
               <h2 style="margin:0 0 14px;font-size:0.95rem;font-weight:700">Common questions</h2>
               <div class="starter-list" id="ai-starters"></div>
 
@@ -2123,7 +2216,7 @@
 
         <div class="grid-12">
           <div class="col-6">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
                 <h2 style="margin:0;font-size:0.95rem;font-weight:700">Last 7 days</h2>
                 <span class="soft tabular-nums" id="week-peak" style="font-size:0.78rem">Peak: 1 item</span>
@@ -2138,7 +2231,7 @@
           </div>
 
           <div class="col-6">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
               <h2 style="margin:0 0 12px;font-size:0.95rem;font-weight:700">Latest entries</h2>
               <ul class="divide-list" id="recent-list"></ul>
               <div class="actions-row" style="padding-top:20px;border-top:1px solid var(--line)">
@@ -2157,6 +2250,72 @@
         </div>
       </section>
 
+      <!-- RECYCLE CENTERS PAGE -->
+      <section id="page-centers" class="stack-lg" aria-label="Recycling centers near Bandar Sri Sendayan" hidden>
+        <header>
+          <h1 class="page-title">Recycle Centers</h1>
+          <p class="page-desc">Drop-off points near Bandar Sri Sendayan, Seremban. Sort first, then drive through and earn points.</p>
+        </header>
+
+        <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
+          <span class="rc-tag">In Sendayan</span>
+          <h2 style="margin:12px 0 4px;font-size:1.3rem;font-weight:800;letter-spacing:-0.02em">KITARecycle Drive-Through Centre</h2>
+          <p class="rc-note" style="font-size:0.95rem;color:rgba(255,255,255,0.88)">d'Tempat Country Club</p>
+          <p class="rc-note" style="margin-top:2px">PT 12653, Jalan Pusat Dagangan Sendayan 1, Bandar Sri Sendayan, 71950 Seremban, Negeri Sembilan</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin:16px 0">
+            <span class="rc-chip">Paper &amp; cardboard</span>
+            <span class="rc-chip">PET plastics</span>
+            <span class="rc-chip">Aluminium cans</span>
+            <span class="rc-chip">Steel</span>
+            <span class="rc-chip">Used cooking oil</span>
+            <span class="rc-chip">E-waste</span>
+            <span class="rc-chip">Fabric (Kloth Cares bins)</span>
+          </div>
+          <p class="rc-note">Run by Matrix Concepts with SWM Environment, Seremban City Council and Kloth Cares. Opened June 2025. Opening hours weren't published in the sources I found, so check the KITARecycle app before you go.</p>
+          <div class="actions-row" style="padding-top:18px">
+            <a class="btn-sm liquid-btn jiggle" id="rc-dir-sendayan" href="https://www.google.com/maps/dir/?api=1&destination=d%27Tempat%20Country%20Club%2C%20Bandar%20Sri%20Sendayan%2C%20Seremban" target="_blank" rel="noopener" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>Get directions</a>
+            <button type="button" class="btn-sm liquid-btn jiggle" data-nav="scan" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>Scan an item first</button>
+          </div>
+        </div>
+
+        <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
+          <h2 style="margin:0 0 16px;font-size:0.95rem;font-weight:700">Other KITARecycle drive-throughs nearby</h2>
+          <div class="rc-row">
+            <h3>Wisma Majlis Bandaraya Seremban</h3>
+            <p>Seremban city drive-through, open since December 2022. Hosted by Seremban City Council.</p>
+            <div><a class="btn-sm liquid-btn jiggle" id="rc-dir-mbs" href="https://www.google.com/maps/dir/?api=1&destination=Wisma%20Majlis%20Bandaraya%20Seremban" target="_blank" rel="noopener" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>Directions</a></div>
+          </div>
+          <div class="rc-row">
+            <h3>Iringan Bayu, Seremban</h3>
+            <p>Residential drive-through opened in 2024 with OSK Property.</p>
+            <div><a class="btn-sm liquid-btn jiggle" id="rc-dir-bayu" href="https://www.google.com/maps/dir/?api=1&destination=Iringan%20Bayu%2C%20Seremban" target="_blank" rel="noopener" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>Directions</a></div>
+          </div>
+          <div class="rc-row">
+            <h3>Kota Seriemas, Bandar Enstek (Nilai)</h3>
+            <p>Coca-Cola KITARecycle drive-throughs at Jentayu@Enstek, Laman Mawar, Cempaka Seri 1 and Cempaka Seri 2.</p>
+            <div><a class="btn-sm liquid-btn jiggle" id="rc-dir-enstek" href="https://www.google.com/maps/dir/?api=1&destination=Kota%20Seriemas%2C%20Bandar%20Enstek%2C%20Nilai" target="_blank" rel="noopener" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>Directions</a></div>
+          </div>
+          <div class="rc-row">
+            <h3>Taman Seremban Jaya</h3>
+            <p>Drop-off collection point, the 100th KITARecycle drive-thru facility in Negeri Sembilan (February 2026).</p>
+            <div><a class="btn-sm liquid-btn jiggle" id="rc-dir-jaya" href="https://www.google.com/maps/dir/?api=1&destination=Taman%20Seremban%20Jaya%2C%20Seremban" target="_blank" rel="noopener" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>Directions</a></div>
+          </div>
+        </div>
+
+        <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
+          <h2 style="margin:0 0 14px;font-size:0.95rem;font-weight:700">How KITARecycle works</h2>
+          <ol class="rc-steps">
+            <li>Register in the KITARecycle app. Your QR code identifies you at the centre.</li>
+            <li>Separate items by type and keep them clean and dry.</li>
+            <li>Drive through, scan your QR code and hand over your items.</li>
+            <li>Collect Recycling Points and redeem them as cash to your bank account.</li>
+          </ol>
+          <p class="rc-note" style="margin-top:14px">Not sure what material something is? Scan it on the Scan tab first, then bring it to the right bin.</p>
+        </div>
+
+        <p class="rc-note" style="padding:0 6px">Locations come from news reports and SWM Environment announcements. Hours and access can change, so confirm in the KITARecycle app.</p>
+      </section>
+
       <!-- REWARDS PAGE -->
       <section id="page-rewards" class="stack-lg" aria-label="Rewards and ranks" hidden>
         <header>
@@ -2169,7 +2328,7 @@
 
         <div class="grid-12">
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.74,"chromAberration":0.06,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.04,"chromAberration":0.06,"cornerRadius":34}'>
               <div class="big-num" id="rw-points">0</div>
               <p id="rw-rank" style="margin:8px 0 0;font-weight:700">points · Rank: Stardust</p>
               <div style="margin-top:20px">
@@ -2191,7 +2350,7 @@
           </div>
 
           <div class="col-7">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
               <h2 style="margin:0;font-size:1.125rem;font-weight:700">What your points will unlock</h2>
               <p class="muted" style="margin:4px 0 20px;font-size:0.875rem">1 RM for every 1,000 points, up to RM 50. Or 50,000 points for 1,000 Robux.</p>
               <ul class="divide-list" id="rw-ladder"></ul>
@@ -2215,7 +2374,7 @@
 
         <div class="grid-12">
           <div class="col-7">
-            <div class="liquid-glass card physics-card stack" style="gap:16px" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card stack" style="gap:16px" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
               <p style="margin:0">SnapCycle compares what your camera sees—or a photo you upload, drop, or paste—against training photos of paper, plastic, leaves, and metal, then displays how confident it is for each category.</p>
               <p style="margin:0">Visual sorting has limits. Glossy coatings, clear plastic bottles, heavy shadows, and crushed cans can look ambiguous to a camera. Whenever confidence stays below 70%, SnapCycle reports <strong>Not sure</strong> instead of guessing.</p>
               <p style="margin:0">Each item you log awards 1 point, tracked locally in your browser. Collect points to progress from Stardust to Galaxy.</p>
@@ -2224,7 +2383,7 @@
           </div>
 
           <div class="col-5">
-            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.24,"refraction":0.72,"chromAberration":0.055,"cornerRadius":26}'>
+            <div class="liquid-glass card physics-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
               <h2 style="margin:0 0 12px;font-size:0.875rem;font-weight:700">Recognized classes</h2>
               <ul class="divide-list" id="about-classes"></ul>
             </div>
@@ -2232,6 +2391,19 @@
         </div>
       </section>
     </main>
+
+    <div class="tab-dock" id="tab-dock">
+              <nav class="nav-slider-track" id="nav-slider-track" aria-label="Primary">
+                <div class="nav-slider-thumb" id="nav-slider-thumb" aria-hidden="true"></div>
+                <button type="button" class="nav-link" data-nav="scan" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg><span>Scan</span></button>
+                <button type="button" class="nav-link" data-nav="games"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7h11a4 4 0 0 1 4 4v3a3 3 0 0 1-5.3 1.9L15 14H9l-1.7 1.9A3 3 0 0 1 2.5 14v-3a4 4 0 0 1 4-4z"/><path d="M7 10.5v3M5.5 12h3"/><circle cx="15.5" cy="11" r=".6"/><circle cx="17.5" cy="13" r=".6"/></svg><span>Games</span></button>
+                <button type="button" class="nav-link" data-nav="assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span>AI Agent</span></button>
+                <button type="button" class="nav-link" data-nav="log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>Log</span></button>
+                <button type="button" class="nav-link" data-nav="centers"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Centers</span></button>
+                <button type="button" class="nav-link" data-nav="rewards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span>Rewards</span></button>
+                <button type="button" class="nav-link" data-nav="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>About</span></button>
+              </nav>
+    </div>
 
     <div id="toast" class="liquid-glass toast" role="status" aria-live="polite"></div>
 
@@ -3886,7 +4058,7 @@
       function navigate(target) {
         page = target;
         if ("speechSynthesis" in window) speechSynthesis.cancel();
-        ["scan", "games", "assistant", "log", "rewards", "about"].forEach((id) => {
+        ["scan", "games", "assistant", "log", "centers", "rewards", "about"].forEach((id) => {
           const sec = $("page-" + id);
           if (!sec) return;
           const show = id === target;
@@ -6845,51 +7017,47 @@ void main() {
     dF -= 6.0 * k * k * b.w * inv * q;
     reach += f * b.z;
   }
-  vec4 blobOut = vec4(0.0);
-  float px = 1.0 / uUnit;
+  // Signed distance (device px, + outside) of the blob, from the metaball field.
   float gl = max(length(dF), 1e-6);
-  float alpha = clamp(0.5 + (F - ISO) / (gl * px), 0.0, 1.0);
-  if (alpha > 0.0) {
-    reach /= max(F, 1e-6);
-    float G = pow(F, 1.0 / 3.0);
-    float lift = sqrt(max(G - pow(ISO, 1.0 / 3.0), 1e-5));
-    vec2 dz = FLAT * reach * dF / (6.0 * G * G * lift);
-    vec3 n = normalize(vec3(-dz, 1.0));
-    vec3 R = vec3(2.0 * n.z * n.xy, 2.0 * n.z * n.z - 1.0);
-    ${derivatives ? "float aa = min(length(fwidth(R)) * 0.6, 0.6);" : "float aa = 0.02;"}
-    float c = studio(R, aa);
-    vec3 col = vec3(c) + vec3(-0.03, -0.008, 0.045) * c * (1.0 - c) * 4.0;
-    blobOut = vec4(col * alpha, alpha);
-  }
+  float dBlob = clamp((ISO - F) / gl * uUnit, -400.0, 400.0);
 
-  vec4 boxOut = vec4(0.0);
+  // Signed distance of the plate (rounded rect) and its dome normal.
+  float d = dBlob;
+  vec3 nBox = vec3(0.0, 0.0, 1.0);
   if (uHover > 0.003) {
     vec2 pd = gl_FragCoord.xy - 0.5 * uRes - uBox.xy;
     vec2 hb = max(uBox.zw, vec2(2.0));
     float rr = min(uBoxR, min(hb.x, hb.y));
     vec2 q = abs(pd) - hb + rr;
-    float dist = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - rr;
-    float baa = 1.0 - smoothstep(-0.75, 0.75, dist);
-    if (baa > 0.0) {
-      vec2 sg = vec2(pd.x >= 0.0 ? 1.0 : -1.0, pd.y >= 0.0 ? 1.0 : -1.0);
-      vec2 gq = max(q, 0.0);
-      vec2 grad = (gq.x + gq.y > 0.0) ? normalize(gq) * sg : (q.x > q.y ? vec2(sg.x, 0.0) : vec2(0.0, sg.y));
-      float bez = max(min(hb.x, hb.y) * 0.9, 6.0);
-      float t = clamp(-dist / bez, 0.0, 1.0);
-      float invT = 1.0 - t;
-      float hgt = sqrt(max(1.0 - invT * invT, 1e-4));
-      float slope = clamp(invT / hgt, 0.0, 2.4);
-      vec2 np = pd / hb;
-      vec3 bn = normalize(vec3(grad * slope * 0.9 + np * 0.38, 1.0));
-      vec3 bR = vec3(2.0 * bn.z * bn.xy, 2.0 * bn.z * bn.z - 1.0);
-      ${derivatives ? "float baa2 = min(length(fwidth(bR)) * 0.6, 0.6);" : "float baa2 = 0.02;"}
-      float bc = studio(bR, baa2);
-      vec3 bcol = vec3(bc) + vec3(-0.03, -0.008, 0.045) * bc * (1.0 - bc) * 4.0;
-      boxOut = vec4(bcol * baa, baa);
-    }
+    float dBox = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - rr;
+    d = mix(dBlob, dBox, uHover);
+    vec2 sg = vec2(pd.x >= 0.0 ? 1.0 : -1.0, pd.y >= 0.0 ? 1.0 : -1.0);
+    vec2 gq = max(q, 0.0);
+    vec2 grad = (gq.x + gq.y > 0.0) ? normalize(gq) * sg : (q.x > q.y ? vec2(sg.x, 0.0) : vec2(0.0, sg.y));
+    float bez = max(min(hb.x, hb.y) * 0.9, 6.0);
+    float t = clamp(-dBox / bez, 0.0, 1.0);
+    float invT = 1.0 - t;
+    float hgt = sqrt(max(1.0 - invT * invT, 1e-4));
+    float slope = clamp(invT / hgt, 0.0, 2.4);
+    nBox = normalize(vec3(grad * slope * 0.9 + (pd / hb) * 0.38, 1.0));
   }
 
-  gl_FragColor = (blobOut * (1.0 - uHover) + boxOut * uHover) * uOpacity;
+  float alpha = clamp(0.5 - d, 0.0, 1.0);
+  if (alpha <= 0.0) { gl_FragColor = vec4(0.0); return; }
+
+  // Blob normal from the field height.
+  reach /= max(F, 1e-6);
+  float G = max(pow(F, 1.0 / 3.0), 1e-3);
+  float lift = sqrt(max(G - pow(ISO, 1.0 / 3.0), 1e-5));
+  vec2 dz = FLAT * reach * dF / (6.0 * G * G * lift);
+  vec3 nBlob = normalize(vec3(-dz, 1.0));
+
+  vec3 n = normalize(mix(nBlob, nBox, uHover));
+  vec3 R = vec3(2.0 * n.z * n.xy, 2.0 * n.z * n.z - 1.0);
+  ${derivatives ? "float aa = min(length(fwidth(R)) * 0.6, 0.6);" : "float aa = 0.02;"}
+  float c = studio(R, aa);
+  vec3 col = vec3(c) + vec3(-0.03, -0.008, 0.045) * c * (1.0 - c) * 4.0;
+  gl_FragColor = vec4(col * alpha, alpha) * uOpacity;
 }`;
 
     function compile(gl, type, src) {
@@ -6986,7 +7154,7 @@ void main() {
     let opacity = 0;
     let wasUser = false;
     let lastTap = -1;
-    const mo = { x: 0, y: 0, w: 44, h: 44, r: 22, vx: 0, vy: 0, vw: 0, vh: 0, vr: 0, on: false, el: null, elR: 0 };
+    const mo = { x: 0, y: 0, w: 44, h: 44, r: 22, vx: 0, vy: 0, vw: 0, vh: 0, vr: 0, on: false, m: 0, vm: 0, el: null, elR: 0 };
     const spring = (pos, vel, target, omega, dt) => {
       const e = Math.exp(-omega * dt);
       const diff = pos - target;
@@ -7007,6 +7175,8 @@ void main() {
       }
       src = "";
       mo.on = false;
+      mo.m = 0;
+      mo.vm = 0;
     }
 
     function paint() {
@@ -7014,7 +7184,8 @@ void main() {
       gl.clear(gl.COLOR_BUFFER_BIT);
       if (opacity <= 0.003) return;
       packBalls(sim, balls);
-      const hv = mo.on ? 1 : 0;
+      const hm = Math.max(0, Math.min(1, mo.m));
+      const hv = hm * hm * (3 - 2 * hm);
       const W = canvas.width, H = canvas.height;
       const ud = unit * dpr;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -7109,8 +7280,10 @@ void main() {
         [mo.w, mo.vw] = spring(mo.w, mo.vw, T.w, so, dt);
         [mo.h, mo.vh] = spring(mo.h, mo.vh, T.h, so, dt);
         [mo.r, mo.vr] = spring(mo.r, mo.vr, T.r, so, dt);
-        // Hand back to the blob only once the plate has shrunk back onto it.
-        if (!tgt && mo.on && Math.abs(mo.x - free.x) < 1.5 && Math.abs(mo.y - free.y) < 1.5 && Math.abs(mo.w - free.w) < 2 && Math.abs(mo.h - free.h) < 2) mo.on = false;
+        // One continuous morph amount: the shape itself blends from blob to plate (and back).
+        [mo.m, mo.vm] = spring(mo.m, mo.vm, tgt ? 1 : 0, 15, dt);
+        mo.m = Math.max(0, Math.min(1, mo.m));
+        if (!tgt && mo.m < 0.003) { mo.on = false; mo.m = 0; mo.vm = 0; }
       }
       paint();
       // Sleep once the blob has faded out.
