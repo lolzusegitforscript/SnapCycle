@@ -96,6 +96,7 @@
 
     #lg-cursor-lens::after {
       content: "";
+      display: none;
       position: absolute;
       inset: 0;
       padding: 1.5px;
@@ -103,15 +104,18 @@
       pointer-events: none;
       background: conic-gradient(
         from 205deg,
-        rgba(255, 255, 255, 0.98) 0deg,
-        rgba(64, 246, 168, 0.94) 38deg,
-        rgba(54, 236, 255, 0.96) 82deg,
-        rgba(72, 146, 255, 0.94) 130deg,
-        rgba(156, 86, 255, 0.94) 178deg,
-        rgba(248, 86, 236, 0.92) 224deg,
-        rgba(255, 76, 148, 0.90) 268deg,
-        rgba(84, 242, 206, 0.94) 314deg,
-        rgba(255, 255, 255, 0.98) 360deg
+        rgba(255, 255, 255, 1.0) 0deg,
+        rgba(186, 240, 255, 0.94) 32deg,
+        rgba(118, 194, 255, 0.90) 68deg,
+        rgba(176, 146, 255, 0.86) 108deg,
+        rgba(255, 255, 255, 0.24) 148deg,
+        rgba(255, 255, 255, 1.0) 182deg,
+        rgba(160, 234, 255, 0.92) 216deg,
+        rgba(110, 174, 255, 0.88) 252deg,
+        rgba(214, 164, 255, 0.84) 290deg,
+        rgba(255, 255, 255, 0.94) 326deg,
+        rgba(255, 255, 255, 0.28) 344deg,
+        rgba(255, 255, 255, 1.0) 360deg
       );
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
@@ -120,6 +124,11 @@
     }
 
     html.webgl-glass #lg-cursor-lens {
+      display: none !important;
+    }
+
+    html.lc-cursor #lg-cursor-lens,
+    html.lc-cursor #lg-cursor-canvas {
       display: none !important;
     }
 
@@ -179,12 +188,13 @@
       background: linear-gradient(148deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.34),
-        inset 0 -1px 0 rgba(160, 220, 255, 0.14),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.10),
         0 20px 48px -16px rgba(0, 0, 0, 0.72);
     }
 
     .liquid-glass::after {
       content: "";
+      display: none;
       position: absolute;
       inset: 0;
       padding: 1.25px;
@@ -193,21 +203,24 @@
       z-index: 2;
       background: conic-gradient(
         from 205deg at 50% 50%,
-        rgba(255, 255, 255, 0.98) 0deg,
-        rgba(64, 246, 168, 0.92) 38deg,
-        rgba(54, 236, 255, 0.94) 82deg,
-        rgba(72, 146, 255, 0.92) 130deg,
-        rgba(156, 86, 255, 0.92) 178deg,
-        rgba(248, 86, 236, 0.90) 224deg,
-        rgba(255, 76, 148, 0.88) 268deg,
-        rgba(84, 242, 206, 0.92) 314deg,
-        rgba(255, 255, 255, 0.98) 360deg
+        rgba(255, 255, 255, 1.0) 0deg,
+        rgba(186, 240, 255, 0.90) 34deg,
+        rgba(116, 188, 255, 0.86) 70deg,
+        rgba(176, 146, 255, 0.82) 110deg,
+        rgba(255, 255, 255, 0.18) 150deg,
+        rgba(255, 255, 255, 0.98) 184deg,
+        rgba(162, 234, 255, 0.88) 218deg,
+        rgba(112, 176, 255, 0.84) 254deg,
+        rgba(218, 172, 255, 0.80) 292deg,
+        rgba(255, 255, 255, 0.90) 326deg,
+        rgba(255, 255, 255, 0.20) 344deg,
+        rgba(255, 255, 255, 1.0) 360deg
       );
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       mask-composite: exclude;
-      opacity: 0.88;
+      opacity: 0.78;
     }
 
     html.webgl-glass .liquid-glass {
@@ -219,7 +232,7 @@
     }
 
     html.webgl-glass .liquid-glass::after {
-      opacity: 0.78;
+      opacity: 0.62;
     }
 
     html:not(.webgl-glass) .liquid-glass {
@@ -2448,6 +2461,8 @@
         lastTs: 0
       };
 
+      window.__cursorPhys = cursorPhys;
+
       const vsSrc = `
         attribute vec2 aPos;
         void main() {
@@ -2571,18 +2586,16 @@
 
         vec3 prismSpectrum(float phase) {
           float a = fract(phase);
-          vec3 cMint    = vec3(0.20, 0.96, 0.64);
-          vec3 cCyan    = vec3(0.18, 0.92, 1.00);
-          vec3 cBlue    = vec3(0.24, 0.54, 1.00);
-          vec3 cViolet  = vec3(0.58, 0.28, 1.00);
-          vec3 cMagenta = vec3(0.96, 0.30, 0.92);
-          vec3 cRuby    = vec3(1.00, 0.26, 0.56);
-          vec3 col = mix(cMint, cCyan, smoothstep(0.00, 0.16, a));
-          col = mix(col, cBlue, smoothstep(0.16, 0.34, a));
-          col = mix(col, cViolet, smoothstep(0.34, 0.52, a));
-          col = mix(col, cMagenta, smoothstep(0.52, 0.70, a));
-          col = mix(col, cRuby, smoothstep(0.70, 0.85, a));
-          return mix(col, cMint, smoothstep(0.85, 1.00, a));
+          vec3 cWhite = vec3(1.00, 1.00, 1.00);
+          vec3 cCyan  = vec3(0.90, 0.91, 0.93);
+          vec3 cBlue  = vec3(0.80, 0.81, 0.84);
+          vec3 cLav   = vec3(0.88, 0.89, 0.91);
+          vec3 cRose  = vec3(0.94, 0.94, 0.96);
+          vec3 col = mix(cWhite, cCyan, smoothstep(0.0, 0.24, a));
+          col = mix(col, cBlue, smoothstep(0.24, 0.50, a));
+          col = mix(col, cLav, smoothstep(0.50, 0.74, a));
+          col = mix(col, cRose, smoothstep(0.74, 0.88, a));
+          return mix(col, cWhite, smoothstep(0.88, 1.0, a));
         }
 
         vec3 sampleBlurredScene(vec2 vpCssPos, float blurPx) {
@@ -2668,28 +2681,26 @@
             float h = pow(max(1.0 - invT * invT * invT * invT, 0.0), 0.25);
 
             float dhdt = (invT * invT * invT) / max(h * h * h, 0.06);
-            float slope = clamp(dhdt * mix(1.05, 1.15, isBtn) * mix(1.0, 0.52, pressAmt), 0.0, 4.2);
+            float slope = clamp(dhdt * mix(1.0, 1.05, isBtn) * mix(1.0, 0.52, pressAmt), 0.0, 3.2);
 
             vec2 grad = sdRoundBoxGrad(p, halfSize, radius);
-            vec2 normP = p / max(halfSize, vec2(1.0));
             vec3 N = normalize(vec3(grad * slope, 1.0));
             vec3 I = vec3(0.0, 0.0, -1.0);
             vec3 V = vec3(0.0, 0.0, 1.0);
 
-            float baseIor = 1.76;
-            float disp = max(chromAb, mix(0.11, 0.08, isBtn)) * 2.1;
+            float baseIor = 1.54;
+            float disp = 0.0;
             vec3 refrR = refract(I, N, 1.0 / max(baseIor - disp, 1.1));
             vec3 refrG = refract(I, N, 1.0 / baseIor);
             vec3 refrB = refract(I, N, 1.0 / (baseIor + disp));
 
-            float slabDepth = mix(68.0, 40.0, isBtn) * (0.40 + 0.60 * h) * (0.85 + 0.45 * refraction) * mix(1.0, 0.58, pressAmt);
+            float slabDepth = mix(60.0, 38.0, isBtn) * (0.35 + 0.65 * h) * refraction * mix(1.0, 0.58, pressAmt);
             float blurPx = blurAmt * 5.0 * mix(1.0, 0.45, 1.0 - t);
 
-            vec2 centerLens = -normP * mix(14.0, 7.0, isBtn) * (0.35 + 0.65 * t) * (0.75 + 0.35 * refraction);
-            vec2 lensMag = -grad * (1.0 - t) * mix(19.0, 11.0, isBtn) * (0.75 + 0.35 * refraction) + centerLens;
+            vec2 lensMag = -grad * (1.0 - t) * mix(18.0, 11.0, isBtn) * refraction;
 
             vec3 refracted;
-            if (slope > 0.05 && disp > 0.001) {
+            if (slope > 0.06 && disp > 0.001) {
               refracted.r = sampleBlurredScene(fragVpCss + lensMag + refrR.xy * slabDepth, blurPx * 0.5).r;
               refracted.g = sampleBlurredScene(fragVpCss + lensMag + refrG.xy * slabDepth, blurPx * 0.5).g;
               refracted.b = sampleBlurredScene(fragVpCss + lensMag + refrB.xy * slabDepth, blurPx * 0.5).b;
@@ -2699,7 +2710,7 @@
 
             vec3 R = reflect(I, N);
             float ndotv = clamp(dot(N, V), 0.0, 1.0);
-            float fresnel = clamp(0.06 + 0.94 * pow(1.0 - ndotv, 2.8) + 0.08 * hoverAmt * (1.0 - t), 0.0, 0.94);
+            float fresnel = clamp(0.05 + 0.95 * pow(1.0 - ndotv, 3.2) + 0.08 * hoverAmt * (1.0 - t), 0.0, 0.94);
             float roughness = clamp(blurAmt * 0.95, 0.04, 0.45);
             vec3 reflectedEnv = sampleReflectionEnv(R, fragVpCss, roughness);
 
@@ -2707,44 +2718,41 @@
               refracted = mix(refracted, outCol, outAlpha * 0.52);
             }
 
-            // Crystal obsidian medium with stronger optical transmission
-            vec3 glassTint = vec3(0.014, 0.015, 0.020);
-            float mediumDensity = mix(0.11, 0.035, isBtn) * (0.55 + 0.45 * t) - 0.02 * hoverAmt;
-            vec3 transmitted = mix(refracted * 1.08, glassTint, clamp(mediumDensity, 0.02, 0.16));
+            // Almost-clear obsidian crystal medium
+            vec3 glassTint = vec3(0.015, 0.015, 0.018);
+            float mediumDensity = mix(0.18, 0.05, isBtn) * (0.55 + 0.45 * t) - 0.03 * hoverAmt;
+            vec3 transmitted = mix(refracted * 0.97, glassTint, clamp(mediumDensity, 0.03, 0.24));
 
-            vec3 panelCol = mix(transmitted, reflectedEnv, fresnel * mix(0.82, 0.90, isBtn));
+            vec3 panelCol = mix(transmitted, reflectedEnv, fresnel * mix(0.40, 0.48, isBtn));
 
-            float glossSheen = (1.0 - smoothstep(-0.55, 0.55, normP.x * 0.45 + normP.y * 0.85)) * 0.055;
+            vec2 normP = p / max(halfSize, vec2(1.0));
+            float glossSheen = (1.0 - smoothstep(-0.55, 0.55, normP.x * 0.45 + normP.y * 0.85)) * 0.05;
             panelCol += vec3(1.0) * glossSheen;
 
-            float caustic = (1.0 - smoothstep(0.0, 0.44, t)) * clamp(dot(grad, normalize(vec2(0.55, 0.70))), 0.0, 1.0);
-            panelCol += vec3(0.92, 0.97, 1.0) * caustic * 0.24;
+            float caustic = (1.0 - smoothstep(0.0, 0.36, t)) * clamp(dot(grad, normalize(vec2(0.55, 0.70))), 0.0, 1.0);
+            panelCol += vec3(1.0) * caustic * 0.16;
 
-            float rimMask = smoothstep(-3.0, 0.0, dist);
-            float innerDisp = smoothstep(-10.5, -2.4, dist) * (1.0 - smoothstep(-2.4, -0.2, dist));
+            float rimMask = smoothstep(-2.4, 0.0, dist);
+            float innerDisp = smoothstep(-5.2, -1.6, dist) * (1.0 - smoothstep(-1.6, -0.2, dist));
             float topRim = clamp(-grad.y * 0.72 - grad.x * 0.34 + 0.35, 0.0, 1.0);
             float edgeAngle = atan(grad.y, grad.x);
 
-            // Rainbow refraction minus yellow & orange (emerald -> cyan -> blue -> violet -> magenta -> ruby-rose)
+            // Apple Liquid Glass refraction: pure white specular beam with cool glacial crystal dispersion
             float beamHit = clamp(0.5 + 0.5 * cos(edgeAngle * 2.0 - 1.05 - uTime * 0.28 - normP.x * 0.9 + normP.y * 0.8), 0.0, 1.0);
-            float whiteCore = pow(beamHit, 3.0);
-            float spectralWing = smoothstep(0.06, 0.88, beamHit);
-            vec3 prismRays = prismSpectrum(edgeAngle * 0.31831 + t * 0.48 - uTime * 0.05);
+            float whiteCore = pow(beamHit, 2.4);
+            float spectralWing = smoothstep(0.10, 0.88, beamHit);
+            vec3 prismRays = prismSpectrum(edgeAngle * 0.31831 + t * 0.36 - uTime * 0.05);
 
-            float dShift = mix(1.25, 0.80, isBtn);
-            vec3 edgeFringe = vec3(
-              smoothstep(-2.8, 0.0, dist + dShift * 0.45) * 0.56,
-              smoothstep(-3.0, 0.0, dist) * 0.68,
-              smoothstep(-3.2, -0.2, dist - dShift * 0.80) * 0.94
-            );
+            float dShift = mix(0.85, 0.55, isBtn);
+            vec3 edgeFringe = vec3(smoothstep(-2.6, 0.0, dist) * 0.8);
 
             vec3 obsidianChrome = mix(vec3(0.18, 0.19, 0.22), vec3(0.95, 0.97, 1.00), pow(beamHit, 1.7));
-            vec3 cardPrismCol = mix(obsidianChrome, prismRays, mix(0.80, 0.58, isBtn) + 0.14 * spectralWing + 0.06 * hoverAmt);
-            cardPrismCol = mix(cardPrismCol, vec3(1.0), whiteCore * 0.42 + topRim * 0.16);
-            cardPrismCol += edgeFringe * mix(0.28, 0.16, isBtn) * (0.55 + 0.45 * spectralWing);
+            vec3 cardPrismCol = mix(obsidianChrome, prismRays, mix(0.48, 0.22, isBtn) + 0.14 * spectralWing + 0.10 * hoverAmt);
+            cardPrismCol = mix(cardPrismCol, vec3(1.0), whiteCore * 0.72 + topRim * 0.32);
+            cardPrismCol += edgeFringe * mix(0.24, 0.10, isBtn) * (0.55 + 0.45 * spectralWing);
 
-            panelCol = mix(panelCol, cardPrismCol, rimMask * mix(0.92, 0.78, isBtn));
-            panelCol += prismRays * innerDisp * (0.34 + 0.28 * spectralWing) * mix(1.0, 0.48, isBtn);
+            panelCol = mix(panelCol, cardPrismCol, rimMask * mix(0.50, 0.40, isBtn));
+            panelCol += prismRays * innerDisp * (0.14 + 0.20 * spectralWing) * mix(1.0, 0.22, isBtn);
 
             outCol = mix(outCol, panelCol, aa);
             outAlpha = max(outAlpha, aa);
@@ -2759,15 +2767,11 @@
         precision highp float;
         uniform vec2 uCanvasRes;
         uniform vec2 uVpCss;
-        uniform vec2 uVpFullCss;
-        uniform vec2 uBoxOffset;
         uniform float uTime;
         uniform vec4 uCursorRect;
         uniform vec4 uCursorMorph;
         uniform vec4 uCursorFx;
         uniform vec3 uAccent;
-
-        ${sceneCommonGlsl}
 
         float sdRoundBox(vec2 p, vec2 b, float r) {
           vec2 q = abs(p) - b + vec2(r);
@@ -2801,18 +2805,16 @@
 
         vec3 prismSpectrum(float phase) {
           float a = fract(phase);
-          vec3 cMint    = vec3(0.20, 0.96, 0.64);
-          vec3 cCyan    = vec3(0.18, 0.92, 1.00);
-          vec3 cBlue    = vec3(0.24, 0.54, 1.00);
-          vec3 cViolet  = vec3(0.58, 0.28, 1.00);
-          vec3 cMagenta = vec3(0.96, 0.30, 0.92);
-          vec3 cRuby    = vec3(1.00, 0.26, 0.56);
-          vec3 col = mix(cMint, cCyan, smoothstep(0.00, 0.16, a));
-          col = mix(col, cBlue, smoothstep(0.16, 0.34, a));
-          col = mix(col, cViolet, smoothstep(0.34, 0.52, a));
-          col = mix(col, cMagenta, smoothstep(0.52, 0.70, a));
-          col = mix(col, cRuby, smoothstep(0.70, 0.85, a));
-          return mix(col, cMint, smoothstep(0.85, 1.00, a));
+          vec3 cWhite = vec3(1.00, 1.00, 1.00);
+          vec3 cCyan  = vec3(0.90, 0.91, 0.93);
+          vec3 cBlue  = vec3(0.80, 0.81, 0.84);
+          vec3 cLav   = vec3(0.88, 0.89, 0.91);
+          vec3 cRose  = vec3(0.94, 0.94, 0.96);
+          vec3 col = mix(cWhite, cCyan, smoothstep(0.0, 0.24, a));
+          col = mix(col, cBlue, smoothstep(0.24, 0.50, a));
+          col = mix(col, cLav, smoothstep(0.50, 0.74, a));
+          col = mix(col, cRose, smoothstep(0.74, 0.88, a));
+          return mix(col, cWhite, smoothstep(0.88, 1.0, a));
         }
 
         void main() {
@@ -2847,70 +2849,50 @@
             float dist = sdMorphCursor(p, halfSize, radius, angle, speedNorm, hoverAmt, uTime);
             if (dist <= 2.0) {
               float aa = 1.0 - smoothstep(-0.85, 0.85, dist);
-              float bezel = mix(18.0, 14.0, hoverAmt) * mix(1.0, 0.72, pressAmt);
+              float bezel = max(min(halfSize.x, halfSize.y) * 0.95, 8.0) * mix(1.0, 0.8, pressAmt);
               float t = clamp(-dist / max(bezel, 1.0), 0.0, 1.0);
               float invT = 1.0 - t;
-              float h = pow(max(1.0 - invT * invT * invT * invT, 0.0), 0.25);
-              float dhdt = (invT * invT * invT) / max(h * h * h, 0.08);
-              float slope = clamp(dhdt * 1.15 * mix(1.0, 0.68, pressAmt), 0.0, 4.0);
+              float h = pow(max(1.0 - invT * invT * invT, 0.0), 0.5);
+              float dhdt = (invT * invT) / max(h, 0.12);
+              float slope = clamp(dhdt * 1.15, 0.0, 3.2);
 
               vec2 grad = sdMorphCursorGrad(p, halfSize, radius, angle, speedNorm, hoverAmt, uTime);
-              vec3 N = normalize(vec3(grad * slope, 1.0));
+              // Liquid-metal dome: whole body curved, plus slow internal ripple so reflections flow
+              vec2 np = p / max(halfSize, vec2(1.0));
+              vec2 ripple = vec2(
+                sin(np.y * 3.1 + uTime * 1.3 + speedNorm * 2.0),
+                cos(np.x * 2.7 - uTime * 1.1)
+              ) * 0.16;
+              vec3 N = normalize(vec3(np * 0.55 + grad * slope * 0.85 + ripple, 1.0));
               vec3 I = vec3(0.0, 0.0, -1.0);
               vec3 V = vec3(0.0, 0.0, 1.0);
               vec3 R = reflect(I, N);
 
-              float baseIor = 1.82;
-              float disp = 0.22;
-              vec3 refrR = refract(I, N, 1.0 / max(baseIor - disp, 1.1));
-              vec3 refrG = refract(I, N, 1.0 / baseIor);
-              vec3 refrB = refract(I, N, 1.0 / (baseIor + disp));
-              float slabDepth = mix(52.0, 34.0, hoverAmt) * (0.45 + 0.55 * h);
-              vec2 normP = p / max(halfSize, vec2(1.0));
-              vec2 lensMag = -grad * (1.0 - t) * mix(18.0, 11.0, hoverAmt) - normP * mix(10.0, 5.0, hoverAmt) * t;
-              vec2 fragFullVp = fragCss + uBoxOffset;
-              vec3 refracted = vec3(
-                sampleChrome(fragFullVp + lensMag + refrR.xy * slabDepth, uVpFullCss, uTime).r,
-                sampleChrome(fragFullVp + lensMag + refrG.xy * slabDepth, uVpFullCss, uTime).g,
-                sampleChrome(fragFullVp + lensMag + refrB.xy * slabDepth, uVpFullCss, uTime).b
-              );
+              // Chrome studio environment: bright sky, razor horizon, dark ground, softbox strips
+              float elev = R.y * 0.5 + 0.5;
+              float horizon = smoothstep(0.40, 0.56, elev);
+              vec3 sky = mix(vec3(0.62, 0.64, 0.68), vec3(1.0), smoothstep(0.56, 1.0, elev));
+              vec3 ground = mix(vec3(0.015, 0.015, 0.02), vec3(0.20, 0.21, 0.24), smoothstep(0.0, 0.40, elev));
+              vec3 env = mix(ground, sky, horizon);
+              float strip1 = smoothstep(0.78, 0.96, sin(R.x * 4.2 + R.y * 2.0 + 0.6 + uTime * 0.25));
+              float strip2 = smoothstep(0.86, 0.98, sin(R.x * 6.5 - R.y * 3.0 + 2.1 - uTime * 0.18));
+              env += vec3(1.0) * strip1 * 0.55 * horizon;
+              env *= 1.0 - 0.55 * strip2 * (1.0 - horizon);
 
-              float fresnel = clamp(0.06 + 0.94 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.8), 0.0, 0.95);
+              vec3 keyDir = normalize(vec3(-0.45, -0.70, 0.55));
+              float keyBand = pow(max(dot(R, keyDir), 0.0), 40.0);
+              float fresnel = 0.55 + 0.45 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.5);
 
-              vec3 keyDir = normalize(vec3(-0.48, -0.72, 0.50));
-              vec3 rimDir = normalize(vec3(0.58, 0.64, 0.50));
-              float keyBand = pow(max(dot(R, keyDir), 0.0), 18.0);
-              float rimBand = pow(max(dot(R, rimDir), 0.0), 12.0);
-              float horizonBand = exp(-pow(R.y + 0.22 * R.x, 2.0) * 16.0);
+              vec3 chrome = env * fresnel * vec3(0.97, 0.98, 1.0) + vec3(1.0) * keyBand * 1.4;
 
-              float bezelEdge = 1.0 - smoothstep(0.0, 0.90, t);
-              float edgeAngle = atan(grad.y, grad.x);
-              float beamHit = clamp(0.5 + 0.5 * cos(edgeAngle * 2.0 - 1.0 - uTime * 0.75 + dot(R.xy, vec2(1.4, -1.1))), 0.0, 1.0);
-              float whiteCore = pow(beamHit, 3.0);
-              float spectralWing = smoothstep(0.06, 0.86, beamHit);
-              vec3 prismRays = prismSpectrum(edgeAngle * 0.31831 + speedNorm * 0.28 + t * 0.44 - uTime * 0.12);
-
-              vec3 obsidianChrome = mix(vec3(0.18, 0.19, 0.23), vec3(0.96, 0.98, 1.00), pow(beamHit, 1.8));
-              vec3 prismCol = mix(obsidianChrome, prismRays, 0.82 + 0.14 * spectralWing);
-              prismCol = mix(prismCol, vec3(1.0), whiteCore * 0.40);
-
-              vec3 specCol = vec3(1.0) * (keyBand * 1.15 + rimBand * 0.45 + horizonBand * 0.40) + prismCol * bezelEdge * 0.82;
-              vec3 glassCol = mix(refracted * 1.18, specCol, clamp(fresnel * 0.78 + bezelEdge * 0.42, 0.0, 0.94));
-
-              float rimLip = smoothstep(-3.2, 0.0, dist);
-              float innerBlobHalo = smoothstep(-8.0, -2.4, dist) * (1.0 - smoothstep(-2.4, -0.2, dist));
+              float rimLip = smoothstep(-2.4, 0.0, dist);
               float topRim = clamp(-grad.y * 0.72 - grad.x * 0.35 + 0.35, 0.0, 1.0);
-              vec3 borderFringe = vec3(
-                smoothstep(-2.8, 0.0, dist + 0.45) * 0.58,
-                smoothstep(-3.0, 0.0, dist) * 0.72,
-                smoothstep(-3.2, -0.2, dist - 0.80) * 0.95
-              );
-              vec3 borderCol = prismCol + borderFringe * 0.28 + vec3(1.0) * (0.12 + 0.26 * topRim);
-              glassCol = mix(glassCol, borderCol, rimLip * 0.94);
-              glassCol += prismRays * innerBlobHalo * 0.34;
+              vec3 glassCol = mix(chrome, vec3(0.04, 0.04, 0.05), rimLip * 0.55);
+              glassCol += vec3(1.0) * rimLip * topRim * 0.55;
 
-              float bodyOpacity = mix(0.42, 0.16, hoverAmt);
-              float glassAlpha = clamp(bodyOpacity + fresnel * 0.48 + bezelEdge * 0.38 + rimLip * 0.96, 0.0, 0.96) * aa * opacity;
+              // Opaque metal when free-floating; see-through when morphed over a control so labels stay readable
+              float bodyAlpha = mix(0.97, 0.22, hoverAmt);
+              float glassAlpha = clamp(bodyAlpha + rimLip * 0.6, 0.0, 0.98) * aa * opacity;
               outCol = outCol * (1.0 - glassAlpha) + glassCol * glassAlpha;
               outAlpha = 1.0 - (1.0 - outAlpha) * (1.0 - glassAlpha);
             }
@@ -2950,22 +2932,6 @@
           ) + vec2(0.0001));
         }
 
-        vec3 prismSpectrum(float phase) {
-          float a = fract(phase);
-          vec3 cMint    = vec3(0.20, 0.96, 0.64);
-          vec3 cCyan    = vec3(0.18, 0.92, 1.00);
-          vec3 cBlue    = vec3(0.24, 0.54, 1.00);
-          vec3 cViolet  = vec3(0.58, 0.28, 1.00);
-          vec3 cMagenta = vec3(0.96, 0.30, 0.92);
-          vec3 cRuby    = vec3(1.00, 0.26, 0.56);
-          vec3 col = mix(cMint, cCyan, smoothstep(0.00, 0.16, a));
-          col = mix(col, cBlue, smoothstep(0.16, 0.34, a));
-          col = mix(col, cViolet, smoothstep(0.34, 0.52, a));
-          col = mix(col, cMagenta, smoothstep(0.52, 0.70, a));
-          col = mix(col, cRuby, smoothstep(0.70, 0.85, a));
-          return mix(col, cMint, smoothstep(0.85, 1.00, a));
-        }
-
         vec3 sampleBlurredHeaderScene(vec2 vpCssPos, float blurPx) {
           return sampleScene(vpCssPos, uVpCss, uTime, uAccent);
         }
@@ -2984,11 +2950,9 @@
           float dTrack = sdRoundBox(pTrack, halfTrack, halfTrack.y);
           if (dTrack < 1.5) {
             float aaT = 1.0 - smoothstep(-0.75, 0.75, dTrack);
-            float trackRim = smoothstep(-2.4, 0.0, dTrack);
-            float trackPhase = atan(pTrack.y, pTrack.x) * 0.31831 - uTime * 0.04;
-            vec3 trackPrism = prismSpectrum(trackPhase);
+            float trackRim = smoothstep(-2.0, 0.0, dTrack);
             vec3 trackFill = mix(bg, vec3(0.012, 0.012, 0.015), 0.48);
-            trackFill = mix(trackFill, mix(vec3(1.0), trackPrism, 0.72), trackRim * 0.36);
+            trackFill += vec3(1.0) * trackRim * 0.22;
             col = mix(col, trackFill, aaT);
           }
 
@@ -3001,12 +2965,12 @@
             float dragAmt = uThumbFx.y;
             float stretchAmt = uThumbFx.x;
 
-            float bezel = mix(16.0, 20.0, dragAmt);
+            float bezel = mix(13.0, 16.0, dragAmt);
             float t = clamp(-dThumb / max(bezel, 1.0), 0.0, 1.0);
             float invT = 1.0 - t;
             float h = pow(max(1.0 - invT * invT * invT * invT, 0.0), 0.25);
             float dhdt = (invT * invT * invT) / max(h * h * h, 0.06);
-            float slope = clamp(dhdt * (1.15 + 0.22 * dragAmt + 0.30 * stretchAmt), 0.0, 3.8);
+            float slope = clamp(dhdt * (0.82 + 0.18 * dragAmt + 0.25 * stretchAmt), 0.0, 3.2);
 
             vec2 grad = sdRoundBoxGrad(pThumb, halfThumb, halfThumb.y);
             vec3 N = normalize(vec3(grad * slope, 1.0));
@@ -3014,20 +2978,13 @@
             vec3 V = vec3(0.0, 0.0, 1.0);
             vec3 R = reflect(I, N);
 
-            float baseIor = 1.78;
-            float disp = 0.18;
-            float slabDepth = 42.0 * (0.40 + 0.60 * h);
-            vec2 mag = -grad * (1.0 - t) * 11.0;
-            vec3 refrR = refract(I, N, 1.0 / (baseIor - disp));
+            float baseIor = 1.56;
+            float slabDepth = 24.0 * (0.35 + 0.65 * h);
+            vec2 mag = -grad * (1.0 - t) * 5.2;
             vec3 refrG = refract(I, N, 1.0 / baseIor);
-            vec3 refrB = refract(I, N, 1.0 / (baseIor + disp));
-            vec3 refracted = vec3(
-              sampleBlurredHeaderScene(fragVpCss + mag + refrR.xy * slabDepth, 1.0).r,
-              sampleBlurredHeaderScene(fragVpCss + mag + refrG.xy * slabDepth, 1.0).g,
-              sampleBlurredHeaderScene(fragVpCss + mag + refrB.xy * slabDepth, 1.0).b
-            );
+            vec3 refracted = sampleBlurredHeaderScene(fragVpCss + mag + refrG.xy * slabDepth, 1.5);
 
-            float fresnel = clamp(0.08 + 0.92 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.0), 0.0, 0.95);
+            float fresnel = clamp(0.08 + 0.92 * pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 3.2), 0.0, 0.95);
 
             vec3 keyDir = normalize(vec3(-0.45, -0.72, 0.52));
             vec3 rimDir = normalize(vec3(0.58, 0.64, 0.50));
@@ -3039,16 +2996,13 @@
             float ptrSpec = pow(max(dot(R, ptrDir), 0.0), 14.0) * exp(-length(fragVpCss - uPointer) / 150.0);
             reflected += vec3(1.0) * ptrSpec * uCursorActive * 0.85;
 
-            vec3 glassTint = vec3(0.04, 0.045, 0.055);
-            vec3 transmitted = mix(refracted * 1.12, glassTint, 0.10);
-            vec3 thumbCol = mix(transmitted, reflected, fresnel * 0.86);
+            vec3 glassTint = vec3(0.05, 0.05, 0.055);
+            vec3 transmitted = mix(refracted * 0.90, glassTint, 0.14);
+            vec3 thumbCol = mix(transmitted, reflected, fresnel * 0.88);
 
-            float rimLip = smoothstep(-2.4, 0.0, dThumb);
+            float rimLip = smoothstep(-1.6, 0.0, dThumb);
             float topRim = clamp(-grad.y * 0.72 - grad.x * 0.32 + 0.36, 0.0, 1.0);
-            vec3 thumbPrism = prismSpectrum(atan(grad.y, grad.x) * 0.31831 + t * 0.36 - uTime * 0.06);
-            vec3 thumbRimCol = mix(thumbPrism, vec3(1.0), 0.22 + 0.30 * topRim);
-            thumbCol = mix(thumbCol, thumbRimCol, rimLip * 0.78);
-            thumbCol += thumbPrism * smoothstep(-6.0, -1.8, dThumb) * (1.0 - smoothstep(-1.8, -0.2, dThumb)) * 0.26;
+            thumbCol += vec3(1.0) * rimLip * (0.32 + 0.54 * topRim);
 
             col = mix(col, thumbCol, aa);
           }
@@ -3139,8 +3093,6 @@
         curUniforms = {
           canvasRes: curGl.getUniformLocation(curProgram, "uCanvasRes"),
           vpCss: curGl.getUniformLocation(curProgram, "uVpCss"),
-          vpFullCss: curGl.getUniformLocation(curProgram, "uVpFullCss"),
-          boxOffset: curGl.getUniformLocation(curProgram, "uBoxOffset"),
           time: curGl.getUniformLocation(curProgram, "uTime"),
           cursorRect: curGl.getUniformLocation(curProgram, "uCursorRect"),
           cursorMorph: curGl.getUniformLocation(curProgram, "uCursorMorph"),
@@ -3273,7 +3225,7 @@
           targetHover = 1;
         }
 
-        const posOmega = targetHover ? 36 : 52;
+        const posOmega = targetHover ? 60 : 85;
         const sxState = dampSpring(cursorPhys.x, cursorPhys.vx, tx, posOmega, dt);
         const syState = dampSpring(cursorPhys.y, cursorPhys.vy, ty, posOmega, dt);
         cursorPhys.x = sxState.pos;
@@ -3609,7 +3561,7 @@
         }
 
         // 4. Render morphing liquid-glass cursor droplet inside a compact GPU sprite canvas
-        if (curUniforms && cursorCanvas) {
+        if (!window.__lcCursor && curUniforms && cursorCanvas) {
           const curDpr = Math.min(dpr, 1.5);
           const curW = Math.round(CUR_BOX_W * curDpr);
           const curH = Math.round(CUR_BOX_H * curDpr);
@@ -3636,8 +3588,6 @@
             curGl.clear(curGl.COLOR_BUFFER_BIT);
             curGl.uniform2f(curUniforms.canvasRes, curW, curH);
             curGl.uniform2f(curUniforms.vpCss, CUR_BOX_W, CUR_BOX_H);
-            curGl.uniform2f(curUniforms.vpFullCss, vpW, vpH);
-            curGl.uniform2f(curUniforms.boxOffset, boxLeft, boxTop);
             curGl.uniform1f(curUniforms.time, timeSec);
             curGl.uniform4f(curUniforms.cursorRect, cursorPhys.x - boxLeft, cursorPhys.y - boxTop, cursorPhys.w * 0.5 * cursorPhys.sx, cursorPhys.h * 0.5 * cursorPhys.sy);
             curGl.uniform4f(curUniforms.cursorMorph, cursorPhys.r * cursorPhys.sy, cursorPhys.angle, speedNorm, cursorPhys.hoverAmt);
@@ -6593,6 +6543,581 @@
       updateMatchStatsUI();
       updateDecoderStatsUI();
     })();
+  </script>
+  <!-- Liquid chrome cursor blob: metaball mercury that follows the pointer, tears on fast swipes, splashes on click -->
+  <script>
+  (() => {
+    "use strict";
+    // ---- Tunables ----
+    const BLOB_PX = 56;      // resting blob diameter in CSS px
+    const DROPLETS = 0;      // small loose droplets (0 = none)
+    const INTENSITY = 0;     // 0 = never tears or splashes
+    const TEAR_SPEED = 8;    // scene units/s (about 1000 px/s) before a swipe tears it
+
+    const TAU = Math.PI * 2;
+    const CORE = 11, MID = 8, MAX_DROPLETS = 56;
+    const STEP = 1 / 120;
+    const PACK = 0.62, CORE_PACK = 0.42;
+    const ISO = 0.4;
+    const KERNEL = 1 / Math.sqrt(1 - Math.cbrt(ISO));
+    const FLAT = 0.6;
+    const POKE = 0.035;
+    const SPEED_SCALE = TEAR_SPEED / 0.9;
+
+    function rng(seed) {
+      return () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    const hash = (n) => rng(n * 7919 + 13)();
+
+    function createSim(droplets, size) {
+      const r = rng(11);
+      const n = CORE + MID + droplets;
+      const s = {
+        n, x: new Float32Array(n), y: new Float32Array(n), vx: new Float32Array(n), vy: new Float32Array(n),
+        r: new Float32Array(n), m: new Float32Array(n), k: new Float32Array(n), free: new Float32Array(n),
+        life: new Float32Array(n), wob: new Float32Array(n * 6), ox: new Float32Array(n), oy: new Float32Array(n),
+        torn: new Float32Array(n), lag: new Float32Array(n),
+        hx: 0, hy: 0, hvx: 0, hvy: 0, t: 0, cut: -1, rmax: 0
+      };
+      for (let i = 0; i < n; i++) {
+        let rad;
+        if (i < CORE) rad = 0.11 - (i / CORE) * 0.022;
+        else if (i < CORE + MID) rad = 0.056 - ((i - CORE) / MID) * 0.024;
+        else rad = 0.0105 + Math.pow(r(), 1.5) * 0.0125;
+        rad *= size;
+        s.r[i] = rad;
+        s.m[i] = rad * rad;
+        s.k[i] = (i < CORE ? 90 : 100) * (0.75 + 0.5 * r());
+        s.lag[i] = 0.004 + 0.03 * r();
+        const a = i * 2.39996 + 0.6;
+        const sat = i >= CORE + MID && (i - CORE - MID) % 6 === 5;
+        if (sat) { s.r[i] = rad * 1.35; s.m[i] = s.r[i] * s.r[i]; }
+        const d = i < CORE ? Math.sqrt(i / CORE) * 0.158 : i < CORE + MID ? 0.085 + 0.03 * r() : sat ? 0.27 + 0.1 * r() : 0.04 * r();
+        s.ox[i] = Math.cos(a) * d * size;
+        s.oy[i] = Math.sin(a) * d * size;
+        s.x[i] = s.ox[i];
+        s.y[i] = s.oy[i];
+        const amp = (i < CORE ? 0.042 : 0.02) * size;
+        for (let c = 0; c < 2; c++) {
+          s.wob[i * 6 + c * 3] = amp * (0.5 + 0.5 * r());
+          s.wob[i * 6 + c * 3 + 1] = (1 + Math.floor(r() * 3)) / 10;
+          s.wob[i * 6 + c * 3 + 2] = r() * TAU;
+        }
+      }
+      s.rmax = s.r[0];
+      s.bx = Float32Array.from(s.ox);
+      s.by = Float32Array.from(s.oy);
+      return s;
+    }
+
+    function splash(s, cx, cy, dx, dy, radius, power) {
+      const sector = Math.round(((Math.atan2(dy, dx) + Math.PI) / TAU) * 8);
+      for (let i = 0; i < s.n; i++) {
+        let ox = s.x[i] - cx;
+        let oy = s.y[i] - cy;
+        const d = Math.hypot(ox, oy);
+        const reach = radius + s.r[i];
+        if (d > reach) continue;
+        const h1 = hash(i * 9 + sector);
+        const h2 = hash(i * 9 + sector + 101);
+        if (d > 1e-4) { ox /= d; oy /= d; }
+        if (i >= CORE + MID || d <= 1e-4) {
+          const a = (i * 2.39996 + sector) % TAU;
+          const w = d > 1e-4 ? 0.5 : 0;
+          ox = Math.cos(a) + ox * w;
+          oy = Math.sin(a) + oy * w;
+          const l = Math.hypot(ox, oy) || 1;
+          ox /= l; oy /= l;
+        }
+        const f = Math.sqrt(1 - d / reach);
+        const light = Math.min(3.2, Math.pow(s.rmax / s.r[i], 0.45));
+        const spread = i < CORE + MID ? 0.25 : 0.8;
+        const out = power * f * light * (1 - spread / 2 + spread * h1) * (i < CORE + MID ? 1 : 0.85);
+        const side = (h2 - 0.5) * 1.6 * spread * out;
+        s.vx[i] += ox * out - oy * side + dx * f * Math.sqrt(light) * 0.45;
+        s.vy[i] += oy * out + ox * side + dy * f * Math.sqrt(light) * 0.45;
+        s.free[i] = Math.max(s.free[i], 0.35 + 0.65 * f);
+        s.life[i] = (i < CORE ? 0.6 : 0.9) + 1.1 * h2;
+      }
+    }
+
+    function stepSim(s, dt, p, opts) {
+      const steps = Math.max(1, Math.ceil(dt / STEP - 1e-6));
+      const h = dt / steps;
+      const n = s.n;
+      const calm = opts.calm;
+      const poke = POKE * opts.size;
+      const cutSpeed = TEAR_SPEED / Math.max(opts.intensity, 1e-3);
+      for (let st = 0; st < steps; st++) {
+        const a0 = st / steps, a1 = (st + 1) / steps;
+        const px0 = p.x0 + (p.x1 - p.x0) * a0, py0 = p.y0 + (p.y1 - p.y0) * a0;
+        const px1 = p.x0 + (p.x1 - p.x0) * a1, py1 = p.y0 + (p.y1 - p.y0) * a1;
+        const pvx = (px1 - px0) / h, pvy = (py1 - py0) / h;
+        const speed = Math.hypot(pvx, pvy);
+        s.t += h;
+
+        const w = calm ? 8 : 38;
+        s.hvx += (w * w * (px1 + (p.ax || 0) - s.hx) - 2 * 1.0 * w * s.hvx) * h;
+        s.hvy += (w * w * (py1 + (p.ay || 0) - s.hy) - 2 * 1.0 * w * s.hvy) * h;
+        s.hx += s.hvx * h;
+        s.hy += s.hvy * h;
+
+        const wt = s.t * (calm ? 0.5 : 1);
+        for (let i = 0; i < n; i++) {
+          const o = i * 6;
+          const tx = s.hx - s.hvx * s.lag[i] + s.ox[i] + s.wob[o] * Math.sin(TAU * s.wob[o + 1] * wt + s.wob[o + 2]);
+          const ty = s.hy - s.hvy * s.lag[i] + s.oy[i] + s.wob[o + 3] * Math.sin(TAU * s.wob[o + 4] * wt + s.wob[o + 5]);
+          let dx = tx - s.x[i];
+          let dy = ty - s.y[i];
+          const d = Math.hypot(dx, dy);
+          const sat = 0.22 * opts.size;
+          if (d > sat) { dx *= sat / d; dy *= sat / d; }
+          const fr = s.free[i];
+          const k = s.k[i] * (1 - 0.93 * fr) * (calm ? 0.5 : 1);
+          s.vx[i] += k * dx * h;
+          s.vy[i] += k * dy * h;
+          const wx = Math.abs(s.x[i]) - opts.hw + s.r[i] * 0.5;
+          const wy = Math.abs(s.y[i]) - opts.hh + s.r[i] * 0.5;
+          if (wx > 0) s.vx[i] -= Math.sign(s.x[i]) * wx * 160 * h;
+          if (wy > 0) s.vy[i] -= Math.sign(s.y[i]) * wy * 160 * h;
+          const drag = Math.exp(-(4.6 - (i < CORE + MID ? 3.0 : 1.2) * fr) * h);
+          s.vx[i] *= drag;
+          s.vy[i] *= drag;
+          if (fr > 0) s.free[i] = Math.max(0, fr - h / s.life[i]);
+          s.torn[i] += (s.free[i] - s.torn[i]) * Math.min(1, h * 9);
+        }
+
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            if (i < CORE && j >= CORE + MID) continue;
+            const dx = s.x[j] - s.x[i];
+            const dy = s.y[j] - s.y[i];
+            const sum = s.r[i] + s.r[j];
+            const d2 = dx * dx + dy * dy;
+            const reach = sum * 1.3;
+            if (d2 > reach * reach) continue;
+            const d = Math.sqrt(d2) + 1e-6;
+            const nx = dx / d, ny = dy / d;
+            const rest = sum * (i < CORE && j < CORE ? CORE_PACK : PACK) * Math.sqrt(Math.min(s.r[i], s.r[j]) / Math.max(s.r[i], s.r[j]));
+            const wi = s.m[j] / (s.m[i] + s.m[j]);
+            const wj = 1 - wi;
+            const loose = Math.max(s.free[i], s.free[j]);
+            const shove = Math.min(1, Math.max(s.torn[i], s.torn[j]) * 6) * Math.min(1, Math.max(0, (0.6 - loose) / 0.25));
+            if (d < rest) {
+              if (shove <= 0) continue;
+              const c = (rest - d) * 0.45 * shove;
+              s.x[i] -= nx * c * wi; s.y[i] -= ny * c * wi;
+              s.x[j] += nx * c * wj; s.y[j] += ny * c * wj;
+              const vn = (s.vx[j] - s.vx[i]) * nx + (s.vy[j] - s.vy[i]) * ny;
+              if (vn < 0) {
+                s.vx[i] += nx * vn * 0.35 * shove * wi; s.vy[i] += ny * vn * 0.35 * shove * wi;
+                s.vx[j] -= nx * vn * 0.35 * shove * wj; s.vy[j] -= ny * vn * 0.35 * shove * wj;
+              }
+            } else if (loose > 0) {
+              const pull = (i < CORE + MID && j < CORE + MID ? 7 : 2.5) * (d - rest) * h;
+              s.vx[i] += nx * pull * wi; s.vy[i] += ny * pull * wi;
+              s.vx[j] -= nx * pull * wj; s.vy[j] -= ny * pull * wj;
+            }
+          }
+        }
+
+        if (p.active) {
+          const part = Math.min(1, Math.max(0, (speed / SPEED_SCALE - 0.12) / 0.7)) * (calm ? 0.3 : 1);
+          const sx = px1 - px0, sy = py1 - py0;
+          const sl = sx * sx + sy * sy;
+          let hit = -1, hx = 0, hy = 0;
+          for (let i = 0; i < n; i++) {
+            const u = sl > 0 ? Math.min(1, Math.max(0, ((s.x[i] - px0) * sx + (s.y[i] - py0) * sy) / sl)) : 1;
+            const cx = px0 + sx * u, cy = py0 + sy * u;
+            const ox = s.x[i] - cx, oy = s.y[i] - cy;
+            const d = Math.hypot(ox, oy) + 1e-6;
+            const reach = s.r[i] * 0.9 + poke;
+            if (d >= reach) continue;
+            if (part > 0) {
+              const c = (reach - d) * 0.3 * part;
+              s.x[i] += (ox / d) * c;
+              s.y[i] += (oy / d) * c;
+              const pull = Math.min(1, 5 * h) * part * 0.5;
+              s.vx[i] += (pvx - s.vx[i]) * pull;
+              s.vy[i] += (pvy - s.vy[i]) * pull;
+            }
+            if (hit < 0 && s.free[i] < 0.3 && i < CORE + MID) { hit = i; hx = cx; hy = cy; }
+          }
+          if (!calm && opts.intensity > 0 && hit >= 0 && speed > cutSpeed && s.t - s.cut > 0.35) {
+            s.cut = s.t;
+            const over = Math.min(2.2, speed / cutSpeed);
+            splash(s, (hx + s.hx) / 2, (hy + s.hy) / 2, pvx / speed, pvy / speed, 0.36 * opts.size, 0.85 * over * opts.intensity);
+          }
+        }
+
+        for (let i = 0; i < n; i++) {
+          s.x[i] += s.vx[i] * h;
+          s.y[i] += s.vy[i] * h;
+        }
+      }
+    }
+
+    function packBalls(s, out) {
+      for (let i = 0; i < s.n; i++) {
+        let buried = 0;
+        if (i >= CORE) {
+          for (let j = 0; j < s.n; j++) {
+            if (s.r[j] < s.r[i] * 1.6) continue;
+            const R = s.r[j] * KERNEL;
+            const t = ((s.x[i] - s.x[j]) ** 2 + (s.y[i] - s.y[j]) ** 2) / (R * R);
+            if (t < 1) buried += (1 - t) ** 3;
+          }
+        }
+        const x = Math.min(1, Math.max(0, (buried / ISO - 1.4) / 1.4));
+        out[i * 4] = s.x[i];
+        out[i * 4 + 1] = s.y[i];
+        const tn = s.torn[i];
+        const swell = i < CORE ? 1 - 0.28 * tn : i < CORE + MID ? 1 - 0.12 * tn : 1 + 0.35 * tn;
+        out[i * 4 + 2] = s.r[i] * KERNEL * swell;
+        out[i * 4 + 3] = 1 - x * x * (3 - 2 * x);
+      }
+    }
+
+    const VERT = "attribute vec2 aPos;\nvoid main() { gl_Position = vec4(aPos, 0.0, 1.0); }";
+    const frag = (derivatives, n) => `
+${derivatives ? "#extension GL_OES_standard_derivatives : enable" : ""}
+precision highp float;
+uniform vec2 uRes;
+uniform float uUnit;
+uniform float uOpacity;
+uniform vec4 uBox;
+uniform float uBoxR;
+uniform float uHover;
+uniform vec4 uBall[${n}];
+
+const float PI = 3.14159265;
+const float ISO = ${ISO.toFixed(3)};
+const float FLAT = ${FLAT.toFixed(3)};
+
+float band(float x, float a, float b, float w) {
+  return smoothstep(a - w, a + w, x) * (1.0 - smoothstep(b - w, b + w, x));
+}
+float arc(float az, float c, float hw, float w) {
+  float d = abs(mod(az - c + PI, 2.0 * PI) - PI);
+  return 1.0 - smoothstep(hw - w, hw + w, d);
+}
+float panel(vec3 R, float e0, float a0, float w, float h, float soft, float aa) {
+  vec3 C = vec3(cos(e0) * cos(a0), cos(e0) * sin(a0), sin(e0));
+  vec3 U = vec3(-sin(a0), cos(a0), 0.0);
+  vec3 V = vec3(-sin(e0) * cos(a0), -sin(e0) * sin(a0), cos(e0));
+  float f = dot(R, C);
+  vec2 q = vec2(dot(R, U), dot(R, V)) / max(f, 1e-3) / vec2(w, h);
+  float r = pow(pow(abs(q.x), 4.0) + pow(abs(q.y), 4.0), 0.25);
+  return (1.0 - smoothstep(1.0 - soft - aa, 1.0 + soft + aa, r)) * step(0.0, f);
+}
+float studio(vec3 R, float aa) {
+  float e = degrees(asin(clamp(R.z, -1.0, 1.0)));
+  float az = atan(R.y, R.x);
+  float c = mix(0.5, 0.0, smoothstep(-18.0, 40.0, e));
+  c = mix(c, 1.0, panel(R, 0.86, 2.25, 0.82, 0.74, 0.34, aa));
+  c = mix(c, 1.0, panel(R, 0.6, -0.15, 0.22, 0.8, 0.24, aa));
+  c = mix(c, 0.45, panel(R, 0.3, -1.8, 0.7, 0.3, 0.3, aa));
+  float ground = mix(0.32, 0.95, arc(az, 2.1, 1.5, 0.8));
+  ground = mix(ground, 0.36, smoothstep(-74.0, -88.0, e));
+  float ea = aa * 40.0;
+  c = mix(c, ground, 1.0 - smoothstep(-60.0 - ea, -56.0 + ea, e));
+  c = mix(c, 0.97, band(e, -56.0, -18.0, 6.0 + ea));
+  return c;
+}
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uUnit;
+  float F = 0.0;
+  vec2 dF = vec2(0.0);
+  float reach = 0.0;
+  for (int i = 0; i < ${n}; i++) {
+    vec4 b = uBall[i];
+    vec2 q = p - b.xy;
+    float inv = 1.0 / (b.z * b.z);
+    float k = max(1.0 - dot(q, q) * inv, 0.0);
+    float f = k * k * k * b.w;
+    F += f;
+    dF -= 6.0 * k * k * b.w * inv * q;
+    reach += f * b.z;
+  }
+  vec4 blobOut = vec4(0.0);
+  float px = 1.0 / uUnit;
+  float gl = max(length(dF), 1e-6);
+  float alpha = clamp(0.5 + (F - ISO) / (gl * px), 0.0, 1.0);
+  if (alpha > 0.0) {
+    reach /= max(F, 1e-6);
+    float G = pow(F, 1.0 / 3.0);
+    float lift = sqrt(max(G - pow(ISO, 1.0 / 3.0), 1e-5));
+    vec2 dz = FLAT * reach * dF / (6.0 * G * G * lift);
+    vec3 n = normalize(vec3(-dz, 1.0));
+    vec3 R = vec3(2.0 * n.z * n.xy, 2.0 * n.z * n.z - 1.0);
+    ${derivatives ? "float aa = min(length(fwidth(R)) * 0.6, 0.6);" : "float aa = 0.02;"}
+    float c = studio(R, aa);
+    vec3 col = vec3(c) + vec3(-0.03, -0.008, 0.045) * c * (1.0 - c) * 4.0;
+    blobOut = vec4(col * alpha, alpha);
+  }
+
+  vec4 boxOut = vec4(0.0);
+  if (uHover > 0.003) {
+    vec2 pd = gl_FragCoord.xy - 0.5 * uRes - uBox.xy;
+    vec2 hb = max(uBox.zw, vec2(2.0));
+    float rr = min(uBoxR, min(hb.x, hb.y));
+    vec2 q = abs(pd) - hb + rr;
+    float dist = min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - rr;
+    float baa = 1.0 - smoothstep(-0.75, 0.75, dist);
+    if (baa > 0.0) {
+      vec2 sg = vec2(pd.x >= 0.0 ? 1.0 : -1.0, pd.y >= 0.0 ? 1.0 : -1.0);
+      vec2 gq = max(q, 0.0);
+      vec2 grad = (gq.x + gq.y > 0.0) ? normalize(gq) * sg : (q.x > q.y ? vec2(sg.x, 0.0) : vec2(0.0, sg.y));
+      float bez = max(min(hb.x, hb.y) * 0.9, 6.0);
+      float t = clamp(-dist / bez, 0.0, 1.0);
+      float invT = 1.0 - t;
+      float hgt = sqrt(max(1.0 - invT * invT, 1e-4));
+      float slope = clamp(invT / hgt, 0.0, 2.4);
+      vec2 np = pd / hb;
+      vec3 bn = normalize(vec3(grad * slope * 0.9 + np * 0.38, 1.0));
+      vec3 bR = vec3(2.0 * bn.z * bn.xy, 2.0 * bn.z * bn.z - 1.0);
+      ${derivatives ? "float baa2 = min(length(fwidth(bR)) * 0.6, 0.6);" : "float baa2 = 0.02;"}
+      float bc = studio(bR, baa2);
+      vec3 bcol = vec3(bc) + vec3(-0.03, -0.008, 0.045) * bc * (1.0 - bc) * 4.0;
+      boxOut = vec4(bcol * baa, baa);
+    }
+  }
+
+  gl_FragColor = (blobOut * (1.0 - uHover) + boxOut * uHover) * uOpacity;
+}`;
+
+    function compile(gl, type, src) {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(sh));
+      return sh;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "liquid-chrome-cursor";
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:81;pointer-events:none;display:block;";
+    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl) return; // no WebGL: keep the existing cursor
+
+    const budget = gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) - 8;
+    const drops = Math.max(0, Math.min(DROPLETS, MAX_DROPLETS, budget - CORE - MID));
+    const sim = createSim(drops, 1);
+    const N = sim.n;
+    const derivatives = !!gl.getExtension("OES_standard_derivatives");
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, frag(derivatives, N)));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const uRes = gl.getUniformLocation(prog, "uRes");
+    const uUnit = gl.getUniformLocation(prog, "uUnit");
+    const uOpacity = gl.getUniformLocation(prog, "uOpacity");
+    const uBall = gl.getUniformLocation(prog, "uBall");
+    const uBox = gl.getUniformLocation(prog, "uBox");
+    const uBoxR = gl.getUniformLocation(prog, "uBoxR");
+    const uHover = gl.getUniformLocation(prog, "uHover");
+    gl.clearColor(0, 0, 0, 0);
+
+    document.body.appendChild(canvas);
+    document.documentElement.classList.add("lc-cursor");
+    window.__lcCursor = true;
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // 1 scene unit = the blob is ~0.42 units across, so this maps the blob to BLOB_PX.
+    const unit = BLOB_PX / 0.42;
+    let cssW = 1, cssH = 1, dpr = 1;
+    function resize() {
+      cssW = Math.max(1, window.innerWidth);
+      cssH = Math.max(1, window.innerHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    const ptr = { x: 0, y: 0, inside: false, touchAt: -1e9, tap: false, seen: false };
+    let clock = 0;
+    const toScene = (e) => {
+      ptr.x = (e.clientX - cssW / 2) / unit;
+      ptr.y = -(e.clientY - cssH / 2) / unit;
+    };
+    const wake = () => { if (!raf) { last = -1; raf = requestAnimationFrame(frame); } };
+    window.addEventListener("pointermove", (e) => {
+      toScene(e);
+      ptr.seen = true;
+      if (e.pointerType === "mouse" || e.pointerType === "pen") ptr.inside = true;
+      else ptr.touchAt = clock;
+      wake();
+    }, { passive: true });
+    window.addEventListener("pointerdown", (e) => {
+      toScene(e);
+      ptr.seen = true;
+      if (e.pointerType === "mouse" || e.pointerType === "pen") ptr.inside = true;
+      else ptr.touchAt = clock;
+      ptr.tap = true;
+      wake();
+    }, { passive: true });
+    const leave = () => { ptr.inside = false; };
+    document.documentElement.addEventListener("mouseleave", leave);
+    window.addEventListener("blur", leave);
+
+    const balls = new Float32Array(N * 4);
+    const bound = (x, lim) => Math.max(-lim, Math.min(lim, x));
+    const pointer = { x0: 0, y0: 0, x1: 0, y1: 0, active: false };
+    let src = "";
+    let opacity = 0;
+    let wasUser = false;
+    let lastTap = -1;
+    const mo = { x: 0, y: 0, w: 44, h: 44, r: 22, vx: 0, vy: 0, vw: 0, vh: 0, vr: 0, on: false, el: null, elR: 0 };
+    const spring = (pos, vel, target, omega, dt) => {
+      const e = Math.exp(-omega * dt);
+      const diff = pos - target;
+      const temp = (vel + omega * diff) * dt;
+      return [target + (diff + temp) * e, (vel - omega * temp) * e];
+    };
+    let raf = 0;
+    let last = -1;
+
+    for (let i = 0; i < 90; i++) stepSim(sim, 1 / 60, pointer, { intensity: 0, size: 1, calm: false, hw: 99, hh: 99 });
+
+    function snap(x, y) {
+      sim.hx = x; sim.hy = y; sim.hvx = 0; sim.hvy = 0;
+      for (let i = 0; i < N; i++) {
+        sim.x[i] = x + sim.ox[i];
+        sim.y[i] = y + sim.oy[i];
+        sim.vx[i] = 0; sim.vy[i] = 0; sim.free[i] = 0; sim.torn[i] = 0;
+      }
+      src = "";
+      mo.on = false;
+    }
+
+    function paint() {
+      gl.disable(gl.SCISSOR_TEST);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      if (opacity <= 0.003) return;
+      packBalls(sim, balls);
+      const hv = mo.on ? 1 : 0;
+      const W = canvas.width, H = canvas.height;
+      const ud = unit * dpr;
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      if (hv < 0.995) {
+        for (let i = 0; i < N; i++) {
+          if (balls[i * 4 + 3] < 0.01) continue;
+          const rr = balls[i * 4 + 2];
+          x0 = Math.min(x0, W / 2 + (balls[i * 4] - rr) * ud); x1 = Math.max(x1, W / 2 + (balls[i * 4] + rr) * ud);
+          y0 = Math.min(y0, H / 2 + (balls[i * 4 + 1] - rr) * ud); y1 = Math.max(y1, H / 2 + (balls[i * 4 + 1] + rr) * ud);
+        }
+      }
+      let bx = 0, by = 0, bw = 0, bh = 0, br = 0;
+      if (hv > 0.003) {
+        bx = (mo.x - cssW / 2) * dpr;
+        by = -(mo.y - cssH / 2) * dpr;
+        bw = mo.w * 0.5 * dpr;
+        bh = mo.h * 0.5 * dpr;
+        br = mo.r * dpr;
+        x0 = Math.min(x0, W / 2 + bx - bw); x1 = Math.max(x1, W / 2 + bx + bw);
+        y0 = Math.min(y0, H / 2 + by - bh); y1 = Math.max(y1, H / 2 + by + bh);
+      }
+      const sx0 = Math.max(0, Math.floor(x0) - 3);
+      const sy0 = Math.max(0, Math.floor(y0) - 3);
+      const sx1 = Math.min(W, Math.ceil(x1) + 3);
+      const sy1 = Math.min(H, Math.ceil(y1) + 3);
+      if (sx1 <= sx0 || sy1 <= sy0) return;
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(sx0, sy0, sx1 - sx0, sy1 - sy0);
+      gl.uniform2f(uRes, W, H);
+      gl.uniform1f(uUnit, ud);
+      gl.uniform1f(uOpacity, opacity);
+      gl.uniform4f(uBox, bx, by, bw, bh);
+      gl.uniform1f(uBoxR, br);
+      gl.uniform1f(uHover, hv);
+      gl.uniform4fv(uBall, balls);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    function frame(now) {
+      raf = 0;
+      const dt = last < 0 ? 0 : Math.min((now - last) / 1000, 1 / 15);
+      last = now;
+      if (dt > 0) {
+        clock += dt;
+        const user = ptr.seen && (ptr.inside || clock - ptr.touchAt < 1.4);
+        const hw = cssW / unit / 2, hh = cssH / unit / 2;
+        const tx = bound(ptr.x, hw), ty = bound(ptr.y, hh);
+        const tx0 = cssW / 2 + tx * unit, ty0 = cssH / 2 - ty * unit;
+        if (user && !wasUser && opacity < 0.05) snap(tx, ty);
+        wasUser = user;
+        opacity += ((user ? 1 : 0) - opacity) * (1 - Math.exp(-(user ? 18 : 7) * dt));
+        const next = user ? "user" : "hold";
+        pointer.x0 = src === next ? pointer.x1 : tx;
+        pointer.y0 = src === next ? pointer.y1 : ty;
+        pointer.x1 = tx;
+        pointer.y1 = ty;
+        pointer.active = user;
+        src = next;
+        stepSim(sim, dt, pointer, { intensity: INTENSITY, size: 1, calm: reduce, hw, hh });
+        if (ptr.tap && user && !reduce && INTENSITY > 0 && clock - lastTap > 0.3) {
+          lastTap = clock;
+          splash(sim, tx, ty, 0, 0, 0.36, 1.2 * INTENSITY);
+        }
+        ptr.tap = false;
+
+        // Morph plate: starts as a disc under the blob, flows into the hovered control's shape.
+        const cp = window.__cursorPhys;
+        let he = user && cp && cp.hoverEl && cp.hoverEl.isConnected && !cp.hoverEl.disabled ? cp.hoverEl : null;
+        let tgt = null;
+        if (he) {
+          const r = he.getBoundingClientRect();
+          if (r.width >= 18 && r.height >= 18 && r.width <= 340 && r.height <= 96) {
+            if (mo.el !== he) { mo.el = he; mo.elR = parseFloat(getComputedStyle(he).borderTopLeftRadius); }
+            const th = r.height + 8;
+            tgt = {
+              x: tx0 + (r.left + r.width / 2 - tx0) * 0.55,
+              y: ty0 + (r.top + r.height / 2 - ty0) * 0.55,
+              w: r.width + 10, h: th,
+              r: Number.isFinite(mo.elR) && mo.elR > 0 ? Math.min(mo.elR + 4, th / 2) : th / 2
+            };
+          }
+        }
+        const bxCss = cssW / 2 + sim.hx * unit, byCss = cssH / 2 - sim.hy * unit;
+        const free = { x: bxCss, y: byCss, w: BLOB_PX * 0.95, h: BLOB_PX * 0.95, r: BLOB_PX * 0.475 };
+        // While the plate is off it rides under the blob, so it can take over without a fade.
+        if (!mo.on) { mo.x = free.x; mo.y = free.y; mo.w = mo.h = free.w; mo.r = free.r; mo.vx = mo.vy = mo.vw = mo.vh = mo.vr = 0; }
+        if (tgt) mo.on = true;
+        const T = tgt || free;
+        const po = tgt ? 30 : 40, so = tgt ? 22 : 30;
+        [mo.x, mo.vx] = spring(mo.x, mo.vx, T.x, po, dt);
+        [mo.y, mo.vy] = spring(mo.y, mo.vy, T.y, po, dt);
+        [mo.w, mo.vw] = spring(mo.w, mo.vw, T.w, so, dt);
+        [mo.h, mo.vh] = spring(mo.h, mo.vh, T.h, so, dt);
+        [mo.r, mo.vr] = spring(mo.r, mo.vr, T.r, so, dt);
+        // Hand back to the blob only once the plate has shrunk back onto it.
+        if (!tgt && mo.on && Math.abs(mo.x - free.x) < 1.5 && Math.abs(mo.y - free.y) < 1.5 && Math.abs(mo.w - free.w) < 2 && Math.abs(mo.h - free.h) < 2) mo.on = false;
+      }
+      paint();
+      // Sleep once the blob has faded out.
+      if (opacity > 0.003 || ptr.inside || clock - ptr.touchAt < 1.4) raf = requestAnimationFrame(frame);
+      else { opacity = 0; paint(); }
+    }
+  })();
   </script>
 </body>
 </html>
