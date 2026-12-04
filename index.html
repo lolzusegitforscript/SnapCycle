@@ -1546,6 +1546,16 @@
     .rc-row h3 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
     .rc-row p, .rc-note { margin: 0; font-size: 0.86rem; line-height: 1.5; color: rgba(255,255,255,0.68); }
     .rc-steps { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; line-height: 1.5; color: rgba(255,255,255,0.82); }
+  
+    /* ===== Impact card ===== */
+    .imp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .imp-tile { padding: 14px 12px; border-radius: 22px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.18); }
+    .imp-num { font-family: var(--font-display); font-size: clamp(1.15rem, 4.6vw, 1.7rem); font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.1; }
+    .imp-lbl { margin-top: 6px; font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.62); }
+    .imp-row-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.86rem; font-weight: 600; }
+    .imp-row-top span:last-child { color: rgba(255,255,255,0.62); font-weight: 500; font-size: 0.78rem; }
+    .imp-bar { margin-top: 6px; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.10); overflow: hidden; }
+    .imp-bar > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, rgba(255,255,255,0.95), rgba(255,255,255,0.55)); transition: width 480ms cubic-bezier(0.34, 1.2, 0.64, 1); }
   </style>
 </head>
 <body>
@@ -2213,6 +2223,25 @@
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px" id="quick-log-row"></div>
         </header>
+
+        <div class="liquid-glass card physics-card" id="impact-card" data-lg-config='{"blurAmount":0.3,"refraction":1.01,"chromAberration":0.055,"cornerRadius":34}'>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+            <h2 style="margin:0;font-size:0.95rem;font-weight:700">Your impact</h2>
+            <div style="display:flex;gap:6px" role="group" aria-label="Impact period">
+              <button type="button" class="btn-xs liquid-btn jiggle" data-period="week" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>7 days</button>
+              <button type="button" class="btn-xs liquid-btn jiggle" data-period="month" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>This month</button>
+              <button type="button" class="btn-xs liquid-btn jiggle" data-period="all" data-lg-config='{"blurAmount":0.14,"refraction":0.8,"chromAberration":0.07,"button":true}'>All time</button>
+            </div>
+          </div>
+          <div class="imp-grid">
+            <div class="imp-tile"><div class="imp-num tabular-nums" id="imp-items">0</div><div class="imp-lbl">items sorted</div></div>
+            <div class="imp-tile"><div class="imp-num tabular-nums" id="imp-kg">0 kg</div><div class="imp-lbl">kept from landfill</div></div>
+            <div class="imp-tile"><div class="imp-num tabular-nums" id="imp-co2">0 kg</div><div class="imp-lbl">CO₂e avoided</div></div>
+          </div>
+          <p class="muted" id="imp-equiv" style="margin:14px 0 0;font-size:0.86rem"></p>
+          <div id="imp-rows" style="margin-top:16px;display:flex;flex-direction:column;gap:12px"></div>
+          <p class="muted" style="margin:18px 0 0;font-size:0.74rem;line-height:1.5">Estimates, not measurements. Each item is assumed to weigh: paper 100 g, plastic 25 g, metal 20 g, leaf 50 g. CO₂e per kg: metal 2.8 (a cautious mix of aluminium and steel, based on published net savings of roughly 5 to 19 kg per kg for aluminium and 0.6 to 2.4 for steel), plastic 1.5, paper 1.0. The plastic and paper figures are rough assumptions. Leaf (compost) counts toward weight only. Car comparison uses 0.171 kg CO₂e per km.</p>
+        </div>
 
         <div class="grid-12">
           <div class="col-6">
@@ -4963,6 +4992,58 @@
         quickRow.appendChild(b);
       });
 
+      // Impact estimates (rough: per-item weights and CO2e factors are assumptions, shown on the card)
+      const IMPACT = {
+        kgPerItem: { paper: 0.10, plastic: 0.025, metal: 0.02, leaf: 0.05 },
+        co2PerKg:  { paper: 1.0,  plastic: 1.5,   metal: 2.8,  leaf: 0 },
+        carKgPerKm: 0.171
+      };
+      let impactPeriod = "month";
+      function renderImpact() {
+        const card = $("impact-card");
+        if (!card) return;
+        const now = new Date();
+        const start = impactPeriod === "week" ? Date.now() - 7 * 86400000
+          : impactPeriod === "month" ? new Date(now.getFullYear(), now.getMonth(), 1).getTime() : 0;
+        const per = { paper: 0, plastic: 0, leaf: 0, metal: 0 };
+        let items = 0;
+        log.forEach((l) => { if (l.t >= start && per[l.n] !== undefined) { per[l.n]++; items++; } });
+        let kg = 0, co2 = 0;
+        const rows = ORDER.map((k) => {
+          const w = (per[k] || 0) * (IMPACT.kgPerItem[k] || 0);
+          const c = w * (IMPACT.co2PerKg[k] || 0);
+          kg += w; co2 += c;
+          return { k, n: per[k] || 0, w, c };
+        });
+        const fmt = (v) => (v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(2)) + " kg";
+        $("imp-items").textContent = items.toLocaleString();
+        $("imp-kg").textContent = fmt(kg);
+        $("imp-co2").textContent = fmt(co2);
+        const km = co2 / IMPACT.carKgPerKm;
+        $("imp-equiv").textContent = items
+          ? `About the same CO₂e as driving ${km >= 10 ? Math.round(km) : km.toFixed(1)} km by car.`
+          : "Log or scan items to see your impact.";
+        const maxW = Math.max(0.0001, ...rows.map((r) => r.w));
+        $("imp-rows").innerHTML = rows.map((r) => `
+          <div>
+            <div class="imp-row-top"><span>${MAT[r.k].name}</span><span class="tabular-nums">${r.n} ${r.n === 1 ? "item" : "items"} · ${r.w.toFixed(2)} kg${r.c ? ` · ${r.c.toFixed(2)} kg CO₂e` : ""}</span></div>
+            <div class="imp-bar"><i style="width:${Math.round((r.w / maxW) * 100)}%"></i></div>
+          </div>`).join("");
+        card.querySelectorAll("[data-period]").forEach((b) => {
+          const on = b.dataset.period === impactPeriod;
+          b.classList.toggle("liquid-btn-solid", on);
+          b.classList.toggle("liquid-btn", !on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      document.querySelectorAll("#impact-card [data-period]").forEach((b) => {
+        b.addEventListener("click", () => {
+          impactPeriod = b.dataset.period;
+          renderImpact();
+          if (typeof invalidateGlassLayout === "function") invalidateGlassLayout(true);
+        });
+      });
+
       function renderLog() {
         const counts = { paper: 0, plastic: 0, leaf: 0, metal: 0 };
         const perDay = {};
@@ -5023,6 +5104,7 @@
         }
 
         $("btn-csv").disabled = $("btn-undo").disabled = $("btn-clear-ask").disabled = !log.length;
+        renderImpact();
       }
 
       $("btn-share").addEventListener("click", async () => {
